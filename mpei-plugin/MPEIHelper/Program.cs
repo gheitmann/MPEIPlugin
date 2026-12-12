@@ -59,8 +59,11 @@ namespace MPEIHelper
         {
           if (Path.GetExtension(fileName).ToLower() == ".mpe1")
           {
+            // The helper is started with the temp folder as working directory, so a
+            // relative "mpeinstaller.exe" would resolve to %TEMP% and the install
+            // would fail silently. Always use the installer next to MediaPortal.
             silentMode = fileName + " " + silentMode;
-            fileName = "mpeinstaller.exe";
+            fileName = MediaPortal.Configuration.Config.GetFile(MediaPortal.Configuration.Config.Dir.Base, "mpeinstaller.exe");
           }
 
           try

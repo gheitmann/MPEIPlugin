@@ -2124,8 +2124,13 @@ namespace MPEIPlugin
             GUIUtils.SetProperty("#MPE.Selected.Icon", string.Empty);
             GUIUtils.SetProperty("#MPE.Selected.JustAded", "false");
             GUIUtils.SetProperty("#MPE.Selected.JustAdded", "false");
+            GUIUtils.SetProperty("#MPE.Selected.New", "false");
+            GUIUtils.SetProperty("#MPE.Selected.Featured", "false");
             GUIUtils.SetProperty("#MPE.Selected.Popular", "false");
             GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", "false");
+            GUIUtils.SetProperty("#MPE.Selected.FileName", string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Screenshots", "0");
             GUIUtils.SetProperty("#MPE.Selected.isinstalled", "false");
             GUIUtils.SetProperty("#MPE.Selected.haveupdate", "false");
             GUIUtils.SetProperty("#MPE.Selected.installedversion", string.Empty);
@@ -2165,8 +2170,13 @@ namespace MPEIPlugin
                 GUIUtils.SetProperty("#MPE.Selected.Icon", item.IconImageBig);
                 GUIUtils.SetProperty("#MPE.Selected.JustAded", siteItem.JustAdded ? "true" : "false");
                 GUIUtils.SetProperty("#MPE.Selected.JustAdded", siteItem.JustAdded ? "true" : "false");
+                GUIUtils.SetProperty("#MPE.Selected.New", siteItem.JustAdded ? "true" : "false");
+                GUIUtils.SetProperty("#MPE.Selected.Featured", siteItem.EditorPick ? "true" : "false");
                 GUIUtils.SetProperty("#MPE.Selected.Popular", siteItem.Popular ? "true" : "false");
                 GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", siteItem.EditorPick ? "true" : "false");
+                GUIUtils.SetProperty("#MPE.Selected.FileName", siteItem.File ?? string.Empty);
+                GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", siteItem.FileUrl ?? string.Empty);
+                GUIUtils.SetProperty("#MPE.Selected.Screenshots", (siteItem.Images != null ? siteItem.Images.Count : 0).ToString(CultureInfo.InvariantCulture));
                 GUIUtils.SetProperty("#MPE.Selected.Downloads", siteItem.Downloads);
                 GUIUtils.SetProperty("#MPE.Selected.Hits", siteItem.Hits);
                 GUIUtils.SetProperty("#MPE.Selected.Rating", siteItem.Rating);
@@ -2182,8 +2192,13 @@ namespace MPEIPlugin
 
             GUIUtils.SetProperty("#MPE.Selected.JustAded", "false");
             GUIUtils.SetProperty("#MPE.Selected.JustAdded", "false");
+            GUIUtils.SetProperty("#MPE.Selected.New", "false");
+            GUIUtils.SetProperty("#MPE.Selected.Featured", "false");
             GUIUtils.SetProperty("#MPE.Selected.Popular", "false");
             GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", "false");
+            GUIUtils.SetProperty("#MPE.Selected.FileName", string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Screenshots", "0");
             GUIUtils.SetProperty("#MPE.Selected.Downloads", string.Empty);
             GUIUtils.SetProperty("#MPE.Selected.Hits", string.Empty);
             GUIUtils.SetProperty("#MPE.Selected.Rating", string.Empty);

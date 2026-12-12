@@ -1,0 +1,11 @@
+/nologo
+/out:CompatProbe.exe
+/target:exe
+/r:Core.dll
+/r:Utils.dll
+/r:System.Web.dll
+/r:System.Core.dll
+C:\OpenCode\mpei-plugin\tests\src\Category.cs
+C:\OpenCode\mpei-plugin\tests\src\MPSiteUtil.cs
+C:\OpenCode\mpei-plugin\tests\src\SiteItems.cs
+C:\OpenCode\mpei-plugin\tests\CompatProbe.cs

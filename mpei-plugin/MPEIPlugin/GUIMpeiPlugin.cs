@@ -8,6 +8,7 @@ using System.Linq;
 using System.Timers;
 using System.ComponentModel;
 using MediaPortal.GUI.Library;
+using MediaPortal.Configuration;
 using MediaPortal.Profile;
 using MediaPortal.Util;
 using MediaPortal.Dialogs;
@@ -60,6 +61,8 @@ namespace MPEIPlugin
         DateTime _LastInstalledTimeStamp = DateTime.MinValue;
         public static List<string> ignoredFullScreenPackages = new List<string>();
         private MPSiteUtil SiteUtil = new MPSiteUtil();
+        private RepoIndex _repoIndex = new RepoIndex(Config.GetFile(Config.Dir.Cache, "mpei-repoindex.txt"));
+        private int _repoIndexGeneration = -1;
         private List<MPRelease> NewReleases = new List<MPRelease>();
         string currentFolder = string.Empty;
         int selectedItemIndex = -1;
@@ -721,6 +724,10 @@ namespace MPEIPlugin
 
         public override void OnAction(Action action)
         {
+            // Values that arrive with the background repository index have to
+            // be applied on the GUI thread.
+            RefreshRepositoryValues();
+
             if (action.wID == Action.ActionType.ACTION_KEY_PRESSED && action.m_key.KeyChar == 27)
             {
                 cancelDownloadCheck = true;
@@ -793,6 +800,9 @@ namespace MPEIPlugin
             SelectCurrentItem();
             UpdateButtonStates();
             LoadDirectory(currentFolder);
+
+            _repoIndex.StartLoad();
+            RefreshRepositoryValues();
 
             btnSortBy.SortChanged += SortChanged;
             if (btnOnlyCompatible != null)
@@ -1559,6 +1569,11 @@ namespace MPEIPlugin
             {
                 case Views.Local:
                     {
+                        // Installed packages carry no repository data; the name
+                        // index is crawled in the background and then applied
+                        // per selection.
+                        _repoIndex.StartLoad();
+
                         GUIPropertyManager.SetProperty("#MPE.View.Name", Translation.InstalledExtensions);
                         GUIListItem item = new GUIListItem();
                         foreach (PackageClass pk in MpeInstaller.InstalledExtensions.Items)
@@ -2250,10 +2265,69 @@ namespace MPEIPlugin
                 GUIUtils.SetProperty("#MPE.Selected.Icon", item.IconImageBig);
                 GUIUtils.SetProperty("#selectedthumb", item.IconImageBig);
 
+                ApplyRepositoryValues(pak);
             }
             else
             {
                 ClearProperties();
+            }
+        }
+
+        /// <summary>
+        /// Installed packages only know what their own manifest says, so hits,
+        /// rating, votes, compatibility and the "New"/"Featured" badges are
+        /// empty for them - those values exist on the site only. Copy them from
+        /// the name index, so installed and online entries look the same.
+        /// </summary>
+        void ApplyRepositoryValues(PackageClass pak)
+        {
+            if (pak == null)
+            {
+                return;
+            }
+
+            SiteItems repo;
+            if (!_repoIndex.TryGet(pak.GeneralInfo.Name, out repo) || repo == null)
+            {
+                Log.Debug("[MPEI] No repository entry for installed extension '{0}'", pak.GeneralInfo.Name);
+                return;
+            }
+
+            GUIUtils.SetProperty("#MPE.Selected.Downloads", repo.Downloads ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Hits", repo.Hits ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Rating", repo.Rating ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Votes", repo.Votes ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.DateAdded", repo.DateAdded ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.CompatibileVersions", repo.CompatibleVersions ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.CompatibleVersions", repo.CompatibleVersions ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.JustAded", repo.JustAdded ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.JustAdded", repo.JustAdded ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.New", repo.JustAdded ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.Featured", repo.EditorPick ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", repo.EditorPick ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.Popular", repo.Popular ? "true" : "false");
+            GUIUtils.SetProperty("#MPE.Selected.FileName", repo.File ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", repo.FileUrl ?? string.Empty);
+        }
+
+        /// <summary>
+        /// The index is crawled in the background. When it arrives after the
+        /// first selection, the values have to be pushed into the properties
+        /// again - done here, on the GUI thread, instead of setting properties
+        /// from the worker.
+        /// </summary>
+        void RefreshRepositoryValues()
+        {
+            if (!_repoIndex.Ready || _repoIndex.Generation == _repoIndexGeneration)
+            {
+                return;
+            }
+            _repoIndexGeneration = _repoIndex.Generation;
+
+            GUIListItem selected = facadeView.SelectedListItem;
+            if (selected != null && selected.MusicTag is PackageClass)
+            {
+                item_OnItemSelected(selected, facadeView);
             }
         }
 

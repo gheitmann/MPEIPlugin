@@ -3,7 +3,9 @@
 > **Fork-Hinweis (1.39-Neubau):** Dieser Stand ist an den neuen Extension-Server
 > von team-mediaportal.com und an MediaPortal 1.39 (x64, AnyCPU) angepasst.
 > Details, Prüfergebnisse und bekannte Grenzen: [docs/REBUILD-1.39.md](docs/REBUILD-1.39.md).
-> Fertiges Paket: `Setup/Extensions-1.6.0.0.mpe1` (mit `MPEMaker.exe` gebaut).
+> Fertiges Paket: `Setup/Extensions-1.6.0.3.mpe1` (mit `MPEMaker.exe` gebaut).
+> Installierte Erweiterungen zeigen seit 1.6.0.3 auch die Repository-Werte
+> (Aufrufe, Bewertung, Kompatibilität, Badges) über einen Namensindex.
 
 
 [![MP AnyCPU](https://img.shields.io/badge/MP-AnyCPU-blue?logo=windows&logoColor=white)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/releases)

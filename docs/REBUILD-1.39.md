@@ -87,6 +87,31 @@ Vollständig neu, mit garantiert konsistenter Ordnung:
   `Default` – 1280×720, damit das Fenster auf einer frischen Installation
   sofort bedienbar ist.
 
+### 6. Repository-Werte für installierte Erweiterungen (1.6.0.3)
+
+Aufrufe, Bewertung, Stimmen, „Kompatibel mit" und die Badges stehen nur auf der
+Webseite; ein installiertes Paket kennt nur sein eigenes Manifest. Deshalb baut
+`MPSite/RepoIndex.cs` beim Öffnen des Fensters im Hintergrund einen Namensindex
+über `/extensions/all` (16 Seiten, 20 Einträge je Seite, 150 ms Pause) und
+hält ihn 24 h in `%Cache%\mpei-repoindex.txt` (312 Einträge, ~55 KB). Die
+Selektion eines installierten Pakets schlägt den Namen nach und setzt
+`#MPE.Selected.Hits/.Rating/.Votes/.Downloads/.CompatibleVersions/.DateAdded`
+sowie `JustAded`/`New`/`Featured`/`DeveloperPick`; eingetroffen Werte schiebt
+`OnAction` auf dem GUI-Thread nach, damit aus dem Worker keine Properties
+gesetzt werden.
+
+Namensabgleich in vier Stufen: exakt, ohne Leerzeichen („WorldWeather" →
+„World Weather"), dann Präfix mit Zusatz, der nur Dekoration ist
+(„ShowTimes Plugin Suite V3", „Extensions 1.6.0"), dann Plural („BingImage" →
+„Bing Images"). Zusätze wie „Extended" oder „.Fm" gelten bewusst nicht als
+Deko, sonst landet „Titan" auf „Titan Extended" und „YouTube" auf „Youtube.Fm".
+
+Messung (`tests/RepoProbe.exe` gegen das Live-Verzeichnis): 312 Einträge in
+9,5 s, Cache-Lesen 30 ms, 28 von 35 Testnamen zugeordnet — die sieben
+Fehlschläge sind Erweiterungen, die es im Verzeichnis nicht (mehr) gibt:
+Backdrop, Backdrop (MP 1.39), Titan, GUIWikipedia, Wikipedia, YouTube und ein
+Fantasiename als Gegenprobe.
+
 ### Skins: der Mechanismus im Manifest
 
 Das Paket kopiert die Skin-Ordner nicht direkt nach `%Skin%`, sondern nach

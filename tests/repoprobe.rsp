@@ -1,0 +1,13 @@
+/nologo
+/out:C:\OpenCode\mpei-plugin\tests\RepoProbe.exe
+/target:exe
+/r:C:\OpenCode\mpei-plugin\tests\Core.dll
+/r:C:\OpenCode\mpei-plugin\tests\Utils.dll
+/r:System.Web.dll
+/r:System.Core.dll
+"C:\OpenCode\mpei-plugin\tests\src\Category.cs"
+"C:\OpenCode\mpei-plugin\tests\src\MPSiteUtil.cs"
+"C:\OpenCode\mpei-plugin\tests\src\SiteItems.cs"
+"C:\OpenCode\mpei-plugin\tests\src\RepoIndex.cs"
+"C:\OpenCode\mpei-plugin\tests\src\TranslationStub.cs"
+"C:\OpenCode\mpei-plugin\tests\RepoProbe.cs"

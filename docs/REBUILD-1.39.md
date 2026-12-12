@@ -77,14 +77,67 @@ Vollständig neu, mit garantiert konsistenter Ordnung:
 `MPEMaker.exe` (aus der MP-1.39-Installation) gebaut:
 
 * `%Plugins%\Windows\MPEIPlugin.dll` (AnyCPU)
-* `%Base%\MPEIHelper.exe` (x64 – der x86-Eintrag wurde entfernt, MP 1.39 ist
-  ausschließlich x64)
+* `%Base%\MPEIHelper.exe` – beide Architekturen im selben Paket
+  (`Condition="PlatformTarget_x86"` bzw. `"PlatformTarget_x64"`); MP 1.39
+  erscheint als x64- **und** x86-Installer, MpeCore wählt beim Installieren
+  anhand der laufenden Bitness.
 * `%Base%\extension_settings.xml`
+* Sprachdateien (`%Language%\MPEI`, 22 Sprachen)
 * Skin-Dateien für `DefaultWideHD` (MP-1.39-Standardskin), `DefaultWide` und
   `Default` – 1280×720, damit das Fenster auf einer frischen Installation
-  sofort bedienbar ist
+  sofort bedienbar ist.
 
-Ergebnis: `Setup/Extensions-1.6.0.0.mpe1` (14 Einträge).
+### Skins: der Mechanismus im Manifest
+
+Das Paket kopiert die Skin-Ordner nicht direkt nach `%Skin%`, sondern nach
+`%Config%\Extensions\Skin\<Variante>` (`ProjectSettings/FolderGroups`) und ein
+Install-Skript (`ActionItem` mit `ConditionGroup=<Gruppe>`) verteilt sie in den
+aktiven Skin. Dabei waren zwei Fehler im eingecheckten Manifest:
+
+1. Die `<Folder>`-Pfade lauteten `..\MPEIPlugin\Resources\…` – relativ zur
+   `.xmp2` in `Setup\` zeigt das auf `C:\OpenCode\mpei-plugin\MPEIPlugin`,
+   das Verzeichnis heißt aber `mpei-plugin\MPEIPlugin`. MPEMaker überspringt
+   fehlende Ordner still, das Paket enthielt deshalb **keine** Skin- und
+   Sprachdateien.
+2. Die Skripte suchten für MP ≥ 1.3 nach `Skin\DefaultWide_MP1.3`, während das
+   Paket nach `Skin\DefaultWide` kopiert. Ergebnis: `Directory.GetFiles` wirft,
+   `catch {}` schluckt es, es passiert nichts.
+
+Beides ist korrigiert; die Skripte lesen jetzt den Ordner, den das Paket
+wirklich anlegt, und `DefaultWideHD` hat einen eigenen Ressourcenordner,
+-eintrag und -installationsschritt.
+
+Ergebnis: `Setup/Extensions-1.6.0.1.mpe1` (74 Einträge, 651.304 Bytes, SHA256
+`bc5c1bdc394cf915fdaadd2a0e5127f10e04f5a23e1f711b5721548b2c38cfb4`: 3 Skins à
+4 XML, 22 Sprachdateien, Skin-Medien, beide Helper, Plugin-DLL).
+
+
+## Werkzeuge auf diesem Rechner
+
+| Zweck | Werkzeug |
+| --- | --- |
+| Compiler | Roslyn `csc.dll` aus dem .NET SDK 8.0.428, benutzerlokal unter `C:\Users\49152\.dotnet` (`dotnet-install.ps1 -Channel 8.0 -InstallDir %USERPROFILE%\.dotnet`, ohne Adminrechte) |
+| Zielplattform | .NET Framework 4.7.2 Reference Assemblies aus `Microsoft.NETFramework.ReferenceAssemblies.net472` 1.0.3 (NuGet, entpackt nach `%TEMP%\opencode\net472ref`) |
+| Paketbau | `MPEMaker.exe` aus der MP-1.39-Installation |
+| Testclient | `runtime-test` (MP 1.39 x64) mit `MpeInstallTest2.exe` |
+
+Aufruf (Beispiel Plugin):
+
+```bash
+dotnet exec %USERPROFILE%\.dotnet\sdk\8.0.428\Roslyn\bincore\csc.dll \
+  -noconfig -nostdlib+ -langversion:7.3 -target:library -platform:anycpu \
+  -out:MPEIPlugin.dll \
+  -reference:net472ref\mscorlib.dll -reference:net472ref\System.dll ... \
+  -reference:"C:\Program Files\Team MediaPortal\MediaPortal\Core.dll" ...
+```
+
+`-nostdlib+` mit expliziten 4.7.2-Referenzen ersetzt das fehlende Targeting-Pack
+im MSBuild-Sinn: der Compiler nimmt dann genau die 4.7.2-Referenzassemblys statt
+der eigenen. Die Helper werden mit denselben Quellen einmal `-platform:x64` und
+einmal `-platform:x86` gebaut.
+
+Der frühere C#-5-Workaround (`out string` umgeschrieben) bleibt im Code, weil er
+auch mit dem Framework-Compiler läuft; mit Roslyn ist er nicht mehr nötig.
 
 ## Prüfungen
 
@@ -96,7 +149,7 @@ Ergebnis: `Setup/Extensions-1.6.0.0.mpe1` (14 Einträge).
 | Eintragsliste `Movies & Videos` | 20 Einträge |
 | Detailseite | Autor `High_Five`, Version `1.1`, Status `Stable`, Datum, Hits, Bewertung, Dateiname, 3 Screenshots |
 | Download-Link | HTTP 200, 2.548.159 Bytes, gültiges ZIP/MPE1, `filename*=…mpe1` |
-| MPE1-Installationstest | `platform=True`, `installable=14`, Skins `Default`, `DefaultWide`, `DefaultWideHD` |
+| MPE1-Installationstest | `platform=True`, `installable=70`, Skins `Default`, `DefaultWide`, `DefaultWideHD` unter `%Config%\Extensions\Skin`, 22 Sprachdateien |
 | Lauf im Test-Client (MP 1.39, x64) | `Loaded 48 repository categories`, `Most Reviewed Extensions: 20 entries`, Detailseite öffnet, keine Sortierfehler |
 
 ## Bekannte Grenzen
@@ -109,8 +162,9 @@ Ergebnis: `Setup/Extensions-1.6.0.0.mpe1` (14 Einträge).
 * **Featured/Developer-Pick**: Gibt es nur noch als Badge auf der Karte, nicht
   mehr als eigene Liste. Das Kennzeichen wird weiterhin gelesen und im Skin
   angezeigt.
-* **x86-Helper**: Für 32-Bit-Installationen (MP ≤ 1.2x) wird kein eigener
-  Helper mehr mitgeliefert. MP 1.39 ist reines x64.
+* **Helper-Bitness**: Der x86-Helper wird mit denselben Quellen gebaut, aber
+  gegen die x86-Assemblies gebunden; auf einer 32-Bit-Installation muss er
+  deshalb einmal real gestartet werden (bislang nur x64 geprüft).
 * Das Plugin bringt nur die Skins `Default`, `DefaultWide`, `DefaultWideHD`
   mit. Fremdskins (Titan, Backdrop, PureVisionHD …) liefern ihre
   `myextensions2.xml` selbst; sie funktionieren unverändert, weil sich die

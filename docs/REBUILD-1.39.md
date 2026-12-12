@@ -149,8 +149,9 @@ auch mit dem Framework-Compiler läuft; mit Roslyn ist er nicht mehr nötig.
 | Eintragsliste `Movies & Videos` | 20 Einträge |
 | Detailseite | Autor `High_Five`, Version `1.1`, Status `Stable`, Datum, Hits, Bewertung, Dateiname, 3 Screenshots |
 | Download-Link | HTTP 200, 2.548.159 Bytes, gültiges ZIP/MPE1, `filename*=…mpe1` |
-| MPE1-Installationstest | `platform=True`, `installable=70`, Skins `Default`, `DefaultWide`, `DefaultWideHD` unter `%Config%\Extensions\Skin`, 22 Sprachdateien |
+| MPE1-Installationstest (x64 **und** x86 Prüf-EXE) | `platform=True`, `installable=70`, x86 wählt `MPEIHelper.exe` = 0x14c, Skins `Default`, `DefaultWide`, `DefaultWideHD` unter `%Config%\Extensions\Skin`, 22 Sprachdateien |
 | Lauf im Test-Client (MP 1.39, x64) | `Loaded 48 repository categories`, `Most Reviewed Extensions: 20 entries`, Detailseite öffnet, keine Sortierfehler |
+| Lauf im 32-Bit-Client (`runtime-test-x86`, MP 1.39 x86) | `[MPEI] Loaded 48 repository categories`, Fenster 801 rendert die Kategorienliste, keine Ladefehler |
 
 ## Bekannte Grenzen
 
@@ -162,9 +163,11 @@ auch mit dem Framework-Compiler läuft; mit Roslyn ist er nicht mehr nötig.
 * **Featured/Developer-Pick**: Gibt es nur noch als Badge auf der Karte, nicht
   mehr als eigene Liste. Das Kennzeichen wird weiterhin gelesen und im Skin
   angezeigt.
-* **Helper-Bitness**: Der x86-Helper wird mit denselben Quellen gebaut, aber
-  gegen die x86-Assemblies gebunden; auf einer 32-Bit-Installation muss er
-  deshalb einmal real gestartet werden (bislang nur x64 geprüft).
+* **Helper-Bitness**: Beide Helper werden aus denselben Quellen gebaut; die
+  Auswahl trifft MpeCore über `Condition="PlatformTarget_*"`. Geprüft mit einer
+  x86-Prüf-EXE gegen eine x86-Installation (installiert 0x14c) und im laufenden
+  32-Bit-Client. Der Helper selbst wurde noch nicht bis zum Abschluss eines
+  Downloads durchgeklickt.
 * Das Plugin bringt nur die Skins `Default`, `DefaultWide`, `DefaultWideHD`
   mit. Fremdskins (Titan, Backdrop, PureVisionHD …) liefern ihre
   `myextensions2.xml` selbst; sie funktionieren unverändert, weil sich die

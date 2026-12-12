@@ -246,6 +246,25 @@ namespace MPEIPlugin.MPSite
       return HttpUtility.HtmlDecode(text).Trim();
     }
 
+    /// <summary>
+    /// The repository answers with both a legacy "filename=" and an RFC 5987
+    /// "filename*=UTF-8''…" token; the legacy one only says "download", so the
+    /// encoded name has to win.
+    /// </summary>
+    private static string FileNameFromDisposition(string header)
+    {
+      if (string.IsNullOrEmpty(header))
+        return null;
+
+      Match encoded = Regex.Match(header, "filename\\*\\s*=\\s*[^']*''(?<name>[^;]+)", RegexOptions.IgnoreCase);
+      string name = encoded.Success
+        ? Uri.UnescapeDataString(encoded.Groups["name"].Value.Trim())
+        : Regex.Match(header, "filename\\s*=\\s*\"?(?<name>[^\";]+)", RegexOptions.IgnoreCase).Groups["name"].Value.Trim();
+
+      name = Path.GetFileName(name);
+      return string.IsNullOrEmpty(name) || name.IndexOf('.') < 0 ? null : name;
+    }
+
     public void LoadFileName()
     {
       if (!string.IsNullOrEmpty(File))
@@ -265,8 +284,10 @@ namespace MPEIPlugin.MPSite
 
           using (var response = request.GetResponse() as HttpWebResponse)
           {
-            if (response != null && !string.IsNullOrEmpty(response.GetResponseHeader("Content-Disposition")))
-              File = response.GetResponseHeader("Content-Disposition").Split(';')[1].Split('=')[1].Replace("\"", "").ToLower();
+            if (response != null)
+            {
+              File = FileNameFromDisposition(response.GetResponseHeader("Content-Disposition"));
+            }
           }
         }
         catch (Exception e)

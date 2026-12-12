@@ -1,0 +1,12 @@
+/nologo
+/out:C:\OpenCode\mpei-plugin\tests\ListProbe.exe
+/target:exe
+/r:Core.dll
+/r:Utils.dll
+/r:System.Web.dll
+/r:System.Core.dll
+"C:\OpenCode\mpei-plugin\tests\src\Category.cs"
+"C:\OpenCode\mpei-plugin\tests\src\MPSiteUtil.cs"
+"C:\OpenCode\mpei-plugin\tests\src\SiteItems.cs"
+"C:\OpenCode\mpei-plugin\tests\src\TranslationStub.cs"
+"C:\OpenCode\mpei-plugin\tests\ListProbe.cs"

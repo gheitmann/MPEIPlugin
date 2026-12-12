@@ -1,0 +1,6 @@
+/nologo
+/out:C:\OpenCode\mpei-plugin\tests\TypeProbe.exe
+/target:exe
+/r:C:\OpenCode\mpei-plugin\Externals\MpeCore.dll
+/r:System.Core.dll
+"C:\OpenCode\mpei-plugin\tests\TypeProbe.cs"

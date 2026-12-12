@@ -23,3 +23,8 @@ Packages
 /Setup/*.mpe1
 /Setup/mpeiplugin-1.39.xmp2
 /tests/*.exe
+# copies from the MediaPortal installation, needed by the probes but not source
+/tests/log4net.dll
+/tests/Newtonsoft.Json.dll
+/tests/MediaInfo.Wrapper.dll
+/tests/MpeCore.dll

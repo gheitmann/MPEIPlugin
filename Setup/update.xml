@@ -980,7 +980,7 @@ Extensions also allows plugin developers to create their own GUI for settings wh
 </VersionDescription>
         <DevelopmentStatus>Stable</DevelopmentStatus>
         <OnlineLocation>https://github.com/Mediaportal-Plugin-Team/mpei-plugin/releases/download/v1.6.0.2/Extensions-1.6.0.2.mpe1</OnlineLocation>
-        <ReleaseDate>2026-12-12T12:56:29.9060715+01:00</ReleaseDate>
+        <ReleaseDate>2026-12-12T13:02:35.1243536+01:00</ReleaseDate>
         <Tags>installer, mpei, plugin, extensions</Tags>
         <PlatformCompatibility>AnyCPU</PlatformCompatibility>
         <Location>.\[Name]-[Version].mpe1</Location>

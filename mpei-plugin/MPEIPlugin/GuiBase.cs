@@ -85,7 +85,10 @@ namespace MPEIPlugin
 
     public void InstallExtension(SiteItems items)
     {
+      Log.Info("[MPEI] Install requested: {0} url={1}", items.Name, items.FileUrl);
       items.LoadFileName();
+      Log.Info("[MPEI] Install fileName={0} (wellFormed={1})", items.File,
+        Uri.IsWellFormedUriString(items.FileUrl, UriKind.Absolute));
 
       if (!Uri.IsWellFormedUriString(items.FileUrl, UriKind.Absolute))
       {
@@ -95,7 +98,9 @@ namespace MPEIPlugin
 
       if (!string.IsNullOrEmpty(items.File) && (Path.GetExtension(items.File) == ".exe" || Path.GetExtension(items.File) == ".mpe1"))
       {
-        if(AskForRestart())
+        bool restart = AskForRestart();
+        Log.Info("[MPEI] Install restart confirmed={0}", restart);
+        if (restart)
         {
           string conffile = DownloadManager.GetTempFilename();
           TextWriter streamWriter = new StreamWriter(conffile, false);
@@ -121,6 +126,7 @@ namespace MPEIPlugin
           }
 
           streamWriter.Close();
+          Log.Info("[MPEI] Starting MPEIHelper with {0}", conffile);
           System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
           {
               Arguments = Path.GetFileName(conffile),

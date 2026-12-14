@@ -116,6 +116,8 @@
   <string name="RestoreDefaultValue">Voreinstellungen wiederherstellen</string>
   <string name="RestoreDefaults">Voreinstellungen laden</string>
   <string name="RestoreAllDefaults">Alle Voreinstellungen wiederherstellen</string>
+  <!--N-->
+  <string name="NoSettingsAvailable">Keine Einstellungen vorhanden</string>
   <!--S-->
   <string name="Sections">Sektionen</string>
   <string name="Settings">Einstellungen</string>

@@ -82,11 +82,18 @@ namespace MPEIPlugin
     void PopulateFacade(int section)
     {
       GUIControl.ClearControl(GetID, facadeView.GetID);
+
+      // count every section, not just the shown one: an empty first section must not hide
+      // a menu that can still switch to sections which do have entries
+      int totalSettings = 0;
+      foreach (KeyValuePair<string, List<ExtensionSetting>> sectionEntry in settings.Settings)
+        totalSettings += sectionEntry.Value.Count;
+
       // MediaPortal refuses to give the focus to a disabled button (GUIControl.OnMessage,
       // GUI_MSG_SETFOCUS). Disabling "Sections" as soon as there was only the single default
       // section therefore also killed the LEFT key: the action menu could never open.
       if (btnSections != null)
-        btnSections.Disabled = settings.Settings.Count == 0;
+        btnSections.Disabled = settings.Settings.Count == 0 || totalSettings == 0;
       int i = 0;
       foreach (KeyValuePair<string, List<ExtensionSetting>> settingsection in settings.Settings)
       {
@@ -103,14 +110,19 @@ namespace MPEIPlugin
         i++;
       }
       
+      // A package without a single setting must not leave a blank page. The list control is
+      // the one element a skin always draws, so give it a hint line instead of hiding it -
+      // only the action menu (tab textures) is switched off for such packages.
+      if (totalSettings == 0)
+      {
+        var hint = new GUIListItem { Label = Translation.NoSettingsAvailable };
+        hint.OnItemSelected += new GUIListItem.ItemSelectedHandler(item_OnItemSelected);
+        facadeView.Add(hint);
+      }
+
       GUIControl.SelectItemControl(GetID, facadeView.GetID, 0);
       GUIPropertyManager.SetProperty("#itemcount", facadeView.Count.ToString());
 
-      // count every section, not just the shown one: an empty first section must not hide
-      // a menu that can still switch to sections which do have entries
-      int totalSettings = 0;
-      foreach (KeyValuePair<string, List<ExtensionSetting>> sectionEntry in settings.Settings)
-        totalSettings += sectionEntry.Value.Count;
       UpdateActionMenu(totalSettings > 0);
     }
 
@@ -192,7 +204,10 @@ namespace MPEIPlugin
         if (actionType == Action.ActionType.ACTION_SELECT_ITEM)
         {
           GUIListItem item = facadeView.SelectedListItem;
-          ExtensionSetting set = item.MusicTag as ExtensionSetting;
+          // the hint line of a page without settings carries no ExtensionSetting - a click
+          // on it must do nothing instead of throwing
+          if (item == null || !(item.MusicTag is ExtensionSetting)) return;
+          ExtensionSetting set = (ExtensionSetting)item.MusicTag;
           GetValue(set);
           item.Label2 = set.DisplayValue;
           return;
@@ -236,7 +251,9 @@ namespace MPEIPlugin
     private void RestoreDefaults()
     {
       // restore the defaults for selected section
-      var sectionSettings = settings.Settings[CurrentSection.Value];
+      List<ExtensionSetting> sectionSettings;
+      if (CurrentSection.Value == null || !settings.Settings.TryGetValue(CurrentSection.Value, out sectionSettings))
+        return;
       foreach (var setting in sectionSettings)
       {
         setting.Value = setting.DefaultValue;

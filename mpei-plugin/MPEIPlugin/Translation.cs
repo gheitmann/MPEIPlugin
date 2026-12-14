@@ -312,6 +312,7 @@ namespace MPEIPlugin
     public static string NameSettings = "Extension Settings";
     public static string NeverCheckForUpdates = "Never check for updates";
     public static string NewExtensions = "New Extensions";
+    public static string NoSettingsAvailable = "No settings available";
     public static string NewUpdates = "New updates";
     public static string NewVersion = "New version";
     public static string Notification = "MPEI Notification";

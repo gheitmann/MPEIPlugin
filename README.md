@@ -1,12 +1,11 @@
 ## MPEI Plugin aka Extensions
 
-> **Fork-Hinweis (1.39-Neubau):** Dieser Stand ist an den neuen Extension-Server
-> von team-mediaportal.com und an MediaPortal 1.39 (x64, AnyCPU) angepasst.
-> Details, Prüfergebnisse und bekannte Grenzen: [docs/REBUILD-1.39.md](docs/REBUILD-1.39.md).
-> Fertiges Paket: `Setup/Extensions-1.6.0.3.mpe1` (mit `MPEMaker.exe` gebaut).
-> Installierte Erweiterungen zeigen seit 1.6.0.3 auch die Repository-Werte
-> (Aufrufe, Bewertung, Kompatibilität, Badges) über einen Namensindex.
-
+> **Fork note (1.39 rebuild):** This branch is adapted to the new extension server
+> of team-mediaportal.com and to MediaPortal 1.39 (x64, AnyCPU).
+> Details, test results and known limits: [docs/REBUILD-1.39.md](docs/REBUILD-1.39.md).
+> Ready-made package: `Setup/Extensions-1.6.0.7.mpe1` (built with `MPEMaker.exe`).
+> Since 1.6.0.3, installed extensions also show the repository values
+> (hits, rating, compatibility, badges) through a name index.
 
 [![MP AnyCPU](https://img.shields.io/badge/MP-AnyCPU-blue?logo=windows&logoColor=white)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/releases)
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/Mediaportal-Plugin-Team/mpei-plugin/build.yml?logo=github)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/actions)

@@ -261,7 +261,7 @@
       <width>97</width>
       <height>24</height>
       <colordiffuse>ffffffff</colordiffuse>
-      <percentage>#MPE.Selected.Rating</percentage>
+      <percentage>#(mul(cint(div(add(cint(#MPE.Selected.Rating),1),2)),2))</percentage>
       <textureHeight>18</textureHeight>
       <orientation>horizontal</orientation>
       <textureWidth>18</textureWidth>

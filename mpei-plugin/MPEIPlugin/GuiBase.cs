@@ -88,6 +88,29 @@ namespace MPEIPlugin
     }
 
     /// <summary>
+    /// True when the screenshots button/menu entry should be offered for a package.
+    /// The manifest parameter holds the URLs from release time; it can be empty for
+    /// installed-only packages, or point to the old site paths (HTTP 404). In that
+    /// case the repository entry is used: its detail page carries the current images
+    /// and ShowSlideShow loads them on demand.
+    /// </summary>
+    public bool HasScreenshots(PackageClass package)
+    {
+      if (package == null || package.GeneralInfo == null)
+      {
+        return false;
+      }
+      string urls = package.GeneralInfo.Params[ParamNamesConst.ONLINE_SCREENSHOT].Value;
+      if (!string.IsNullOrEmpty(urls.Trim()) && urls.Split(ParamNamesConst.SEPARATORS).Length > 0)
+      {
+        return true;
+      }
+      SiteItems repo;
+      return RepositoryIndex.TryGet(package.GeneralInfo.Name, out repo) && repo != null &&
+             !string.IsNullOrEmpty(repo.Url);
+    }
+
+    /// <summary>
     /// Installed packages only know what their own manifest says, so hits,
     /// rating, votes, compatibility and the "New"/"Featured" badges are
     /// empty for them - those values exist on the site only. Copy them from
@@ -273,6 +296,23 @@ namespace MPEIPlugin
         foreach (string files in pk.GeneralInfo.Params[ParamNamesConst.ONLINE_SCREENSHOT].Value.Split(ParamNamesConst.SEPARATORS))
         {
           if (!string.IsNullOrEmpty(files)) images.Add(files);
+        }
+
+        // The manifest keeps the URLs from release time; older packages point to the
+        // pre-Joomla-6 paths (com_mtree, HTTP 404). The repository detail page has the
+        // current images, so prefer them and only fall back to the manifest URLs when
+        // the directory has no entry or delivers no images.
+        SiteItems repo;
+        if (RepositoryIndex.TryGet(pk.GeneralInfo.Name, out repo) && repo != null)
+        {
+          if ((repo.Images == null || repo.Images.Count == 0) && !string.IsNullOrEmpty(repo.Url))
+          {
+            repo.LoadInfo();
+          }
+          if (repo.Images != null && repo.Images.Count > 0)
+          {
+            images = repo.Images;
+          }
         }
 
         ShowSlideShow(images);

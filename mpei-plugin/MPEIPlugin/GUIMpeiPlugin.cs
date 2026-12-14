@@ -862,7 +862,7 @@ namespace MPEIPlugin
                           ? Translation.AlwaysCheckForUpdates
                           : Translation.NeverCheckForUpdates);
             }
-            if (!string.IsNullOrEmpty(pk.GeneralInfo.Params[ParamNamesConst.ONLINE_SCREENSHOT].Value.Trim()) && pk.GeneralInfo.Params[ParamNamesConst.ONLINE_SCREENSHOT].Value.Split(ParamNamesConst.SEPARATORS).Length > 0)
+            if (HasScreenshots(pk))
             {
                 dlg.Add(Translation.ShowSreenshots);
             }

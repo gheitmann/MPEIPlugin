@@ -156,6 +156,16 @@ namespace MPEIPlugin
         GUIActionGroup group = control as GUIActionGroup;
         if (group == null) continue;
 
+        // Hide the whole action group, not only its tab textures. GUIActionGroup.Render
+        // does not check its own visibility: it paints the tab textures (independent
+        // GUIAnimation controls) and then renders its child controls unconditionally.
+        // A skin that draws the panel inside the group (DWHD 1.39: white overlay,
+        // Backslide, buttons) therefore kept covering the settings list although the
+        // tab textures were hidden - the hint line of a page without settings was
+        // behind it. GUIActionGroup.OnInit also moves the group to the end of the
+        // window's children, so the panel paints over everything else.
+        SetVisibleTree(group, available);
+
         // the tab textures are private members of the group and have no skin control id
         foreach (string fieldName in new[] {"_imageFocused", "_imageNonFocused"})
         {
@@ -164,6 +174,32 @@ namespace MPEIPlugin
           GUIControl image = field == null ? null : field.GetValue(group) as GUIControl;
           if (image != null) image.Visible = available;
         }
+      }
+    }
+
+    /// <summary>
+    /// Switches a control and everything below it off (when the page has nothing to
+    /// offer). When switching back on, controls with their own &lt;visible&gt; condition
+    /// are left to MediaPortal's per-frame UpdateVisibility, which evaluates the
+    /// condition again.
+    /// </summary>
+    void SetVisibleTree(GUIControl control, bool visible)
+    {
+      if (control == null) return;
+      if (!visible)
+      {
+        control.Visible = false;
+      }
+      else if (control.GetVisibleCondition() == 0)
+      {
+        control.Visible = true;
+      }
+
+      GUIGroup group = control as GUIGroup;
+      if (group == null) return;
+      foreach (GUIControl child in group.Children)
+      {
+        SetVisibleTree(child, visible);
       }
     }
 

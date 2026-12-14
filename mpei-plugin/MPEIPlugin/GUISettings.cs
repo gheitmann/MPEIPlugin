@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 //using System.Windows.Forms;
 using System.IO;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using MediaPortal.GUI.Library;
 using MediaPortal.Dialogs;
@@ -104,6 +105,42 @@ namespace MPEIPlugin
       
       GUIControl.SelectItemControl(GetID, facadeView.GetID, 0);
       GUIPropertyManager.SetProperty("#itemcount", facadeView.Count.ToString());
+
+      // count every section, not just the shown one: an empty first section must not hide
+      // a menu that can still switch to sections which do have entries
+      int totalSettings = 0;
+      foreach (KeyValuePair<string, List<ExtensionSetting>> sectionEntry in settings.Settings)
+        totalSettings += sectionEntry.Value.Count;
+      UpdateActionMenu(totalSettings > 0);
+    }
+
+    /// <summary>
+    /// Packages without a single setting have no action menu to offer. MediaPortal still
+    /// draws the tab of the action group (Action_nofocus.png) unconditionally in
+    /// GUIActionGroup.Render, and a focus request on a disabled button walks on to that
+    /// button's onleft target, so LEFT would pull out an empty panel. Hide the two tab
+    /// textures and disable "Restore Defaults" instead: LEFT then falls through
+    /// 2 -> 3 -> 50 and stays on the list.
+    /// </summary>
+    void UpdateActionMenu(bool available)
+    {
+      if (btnDefaults != null)
+        btnDefaults.Disabled = !available;
+
+      foreach (GUIControl control in Children)
+      {
+        GUIActionGroup group = control as GUIActionGroup;
+        if (group == null) continue;
+
+        // the tab textures are private members of the group and have no skin control id
+        foreach (string fieldName in new[] {"_imageFocused", "_imageNonFocused"})
+        {
+          FieldInfo field = typeof (GUIActionGroup).GetField(fieldName,
+                                                            BindingFlags.Instance | BindingFlags.NonPublic);
+          GUIControl image = field == null ? null : field.GetValue(group) as GUIControl;
+          if (image != null) image.Visible = available;
+        }
+      }
     }
 
     protected override void OnPageDestroy(int new_windowId)

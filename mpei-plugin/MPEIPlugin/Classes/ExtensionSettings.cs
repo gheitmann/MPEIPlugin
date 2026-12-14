@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Xml;
 using System.IO;
 using MpeCore;
@@ -57,17 +58,48 @@ namespace MPEIPlugin.Classes
     {
         Settings.Clear();
         DisableSetting = new ExtensionSetting();
+        if (package == null || package.GeneralInfo == null)
+        {
+            // GUISettings can be opened for a package that is not (or no longer) resolvable -
+            // without this guard the dereference below throws and takes the whole page down.
+            MediaPortal.GUI.Library.Log.Error("[MPEI] Settings: package details missing (package or GeneralInfo is null), no default settings built");
+            return;
+        }
+        string configFile = Config.GetFile(Config.Dir.Config, "MediaPortal.xml");
+        string entryName = package.GeneralInfo.Name;
         string isPluginEnabled = string.Empty;
         string listedInHome = string.Empty;
         string listedInPlugins = string.Empty;
-        using (var xmlreader = new MediaPortal.Profile.Settings(Config.GetFile(Config.Dir.Config, "MediaPortal.xml")))
+        using (var xmlreader = new MediaPortal.Profile.Settings(configFile))
         {
-            isPluginEnabled = xmlreader.GetValueAsString("plugins", package.GeneralInfo.Name, "");
-            listedInHome = xmlreader.GetValueAsString("home", package.GeneralInfo.Name, "");
-            listedInPlugins = xmlreader.GetValueAsString("myplugins", package.GeneralInfo.Name, "");
+            isPluginEnabled = xmlreader.GetValueAsString("plugins", entryName, "");
+            listedInHome = xmlreader.GetValueAsString("home", entryName, "");
+            listedInPlugins = xmlreader.GetValueAsString("myplugins", entryName, "");
+        }
+        // The config holds the name MediaPortal writes ("World Weather"), the manifest
+        // spells it without spaces ("WorldWeather"). If nothing matched exactly, look the
+        // entry up with a normalized comparison - otherwise the settings page stays empty.
+        if (string.IsNullOrEmpty(isPluginEnabled) && string.IsNullOrEmpty(listedInHome) && string.IsNullOrEmpty(listedInPlugins))
+        {
+            string resolved = FindEntryName(configFile, package.GeneralInfo.Name);
+            if (!string.IsNullOrEmpty(resolved))
+            {
+                entryName = resolved;
+                using (var xmlreader2 = new MediaPortal.Profile.Settings(configFile))
+                {
+                    isPluginEnabled = xmlreader2.GetValueAsString("plugins", entryName, "");
+                    listedInHome = xmlreader2.GetValueAsString("home", entryName, "");
+                    listedInPlugins = xmlreader2.GetValueAsString("myplugins", entryName, "");
+                }
+                MediaPortal.GUI.Library.Log.Debug("[MPEI] Settings: package '{0}' matched config entry '{1}'", package.GeneralInfo.Name, entryName);
+            }
+            else
+            {
+                MediaPortal.GUI.Library.Log.Debug("[MPEI] Settings: no config entry for package '{0}'", package.GeneralInfo.Name);
+            }
         }
         DisableSetting.EntryName = "plugins";
-        DisableSetting.Name = "Extensions";
+        DisableSetting.Name = entryName;
         DisableSetting.DisplayName = Translation.SettingListedPluginsName;
         DisableSetting.Description = package.ReplaceInfo("Enable / Disable this setting to control if [Name] is loaded with MediaPortal.");
         DisableSetting.DefaultValue = isPluginEnabled;
@@ -82,7 +114,7 @@ namespace MPEIPlugin.Classes
         {
         ExtensionSetting IsPluginEnabled = new ExtensionSetting();
         IsPluginEnabled.EntryName = "plugins";
-        IsPluginEnabled.Name = "Extensions";
+        IsPluginEnabled.Name = entryName;
         IsPluginEnabled.DisplayName = Translation.SettingPluginEnabledName;
         IsPluginEnabled.Description = package.ReplaceInfo("Enable / Disable this setting to control if [Name] is loaded with MediaPortal.");
         IsPluginEnabled.DefaultValue = isPluginEnabled;
@@ -95,8 +127,8 @@ namespace MPEIPlugin.Classes
         if (!string.IsNullOrEmpty(listedInHome))
         {
             ExtensionSetting ListedInHome = new ExtensionSetting();
-            ListedInHome.EntryName = "myhome";
-            ListedInHome.Name = "Extensions";
+            ListedInHome.EntryName = "home";
+            ListedInHome.Name = entryName;
             ListedInHome.DisplayName = Translation.SettingListedHomeName;
             ListedInHome.Description = package.ReplaceInfo("Enable this setting for [Name] plugin to appear in the main Home screen menu items.");
             ListedInHome.DefaultValue = listedInHome;
@@ -109,8 +141,8 @@ namespace MPEIPlugin.Classes
         if (!string.IsNullOrEmpty(listedInPlugins))
         {
             ExtensionSetting ListedInPlugins = new ExtensionSetting();
-            ListedInPlugins.EntryName = "myhome";
-            ListedInPlugins.Name = "Extensions";
+            ListedInPlugins.EntryName = "myplugins";
+            ListedInPlugins.Name = entryName;
             ListedInPlugins.DisplayName = Translation.SettingListedPluginsName;
             ListedInPlugins.Description = package.ReplaceInfo("Enable this setting for [Name] plugin to appear in the My Plugins screen menu items.");
             ListedInPlugins.DefaultValue = listedInPlugins;
@@ -121,6 +153,64 @@ namespace MPEIPlugin.Classes
             DefaultConfigs.Add(ListedInPlugins);
         }
         Settings.Add("Plugin", DefaultConfigs);
+    }
+
+    /// <summary>
+    /// Reduces a name to letters and digits so that "World Weather", "WorldWeather" and
+    /// "world-weather" compare equal. Used only as a fallback when the exact name lookup
+    /// in MediaPortal.xml found nothing.
+    /// </summary>
+    private static string NormalizeName(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return string.Empty;
+        var sb = new System.Text.StringBuilder(name.Length);
+        foreach (char c in name.ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(c))
+                sb.Append(c);
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Returns the entry name MediaPortal.xml uses for the given package name, or an empty
+    /// string. Sections are searched in the order plugins, home, myplugins.
+    /// </summary>
+    private static string FindEntryName(string configFile, string packageName)
+    {
+        if (string.IsNullOrEmpty(packageName))
+            return string.Empty;
+        string wanted = NormalizeName(packageName);
+        if (wanted.Length == 0)
+            return string.Empty;
+        try
+        {
+            var doc = new XmlDocument();
+            doc.Load(configFile);
+            foreach (string section in new[] { "plugins", "home", "myplugins" })
+            {
+                XmlNode sec = doc.SelectSingleNode("/profile/section[@name='" + section + "']");
+                if (sec == null)
+                    continue;
+                XmlNodeList entries = sec.SelectNodes("entry");
+                if (entries == null)
+                    continue;
+                foreach (XmlNode entry in entries)
+                {
+                    if (entry.Attributes == null || entry.Attributes["name"] == null)
+                        continue;
+                    string candidate = entry.Attributes["name"].Value;
+                    if (string.Equals(NormalizeName(candidate), wanted, StringComparison.Ordinal))
+                        return candidate;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MediaPortal.GUI.Library.Log.Error("[MPEI] Settings: lookup in '{0}' failed: {1}", configFile, ex.Message);
+        }
+        return string.Empty;
     }
   }
 }

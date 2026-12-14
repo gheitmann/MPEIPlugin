@@ -81,10 +81,11 @@ namespace MPEIPlugin
     void PopulateFacade(int section)
     {
       GUIControl.ClearControl(GetID, facadeView.GetID);
-      if (settings.Settings.Count > 1)
-        btnSections.Disabled = false;
-      else
-        btnSections.Disabled = true;
+      // MediaPortal refuses to give the focus to a disabled button (GUIControl.OnMessage,
+      // GUI_MSG_SETFOCUS). Disabling "Sections" as soon as there was only the single default
+      // section therefore also killed the LEFT key: the action menu could never open.
+      if (btnSections != null)
+        btnSections.Disabled = settings.Settings.Count == 0;
       int i = 0;
       foreach (KeyValuePair<string, List<ExtensionSetting>> settingsection in settings.Settings)
       {

@@ -305,6 +305,41 @@
       <animation effect="Fade" time="100">WindowClose</animation>
       <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
     </control>
+    <!--
+      Rating stars: how the percentage formula of the imagelist above works
+
+      #MPE.Selected.Rating holds the repository rating in half-star steps on a
+      0-10 scale. The website shows 0 to 5 stars, MPEI stores round(rating * 2),
+      so 4.5 stars on the website arrive as 9. Let R = cint(#MPE.Selected.Rating).
+
+      In MediaPortal a percentage is not a 0-100 value: GUIImageList.Render sets
+      Percentage = round(value) * 10, so this expression has to return the number
+      of stars. The list is 130 px wide with 24 px per star, i.e. 5 stars. Each
+      star covers 100 / 5 = 20 percent of the bar and is drawn when its threshold
+      (20, 40, 60, 80, 100) is reached. Two points per star give that 20 percent
+      step.
+
+      Mathematical form:
+
+        stars  = floor((R + 1) / 2)                  round R / 2 to the next star
+        value  = 2 * stars = 2 * floor((R + 1) / 2)  the skin expression below
+        P      = 10 * value = 20 * floor((R + 1) / 2)   percent in the bar
+        filled = floor(P / 20) = floor((R + 1) / 2)      stars drawn
+
+        Example: 4.5 stars on the website = R 9
+          floor((9 + 1) / 2) = 5 stars (half stars round up)
+          4.0 stars = R 8: floor((8 + 1) / 2) = 4 stars
+          2.5 stars = R 5: floor((5 + 1) / 2) = 3 stars
+          0 stars   = R 0: floor((0 + 1) / 2) = 0 stars
+
+      In words: take R, add 1, divide by 2 without remainder, multiply the result
+      by 2. MediaPortal multiplies that value by 10 for the bar, which lights up
+      one of the five stars per 20 percent.
+
+      The label to the right of the list uses the other expression,
+      div(cint(#MPE.Selected.Rating), cflt(2)): R / 2 (cflt forces a float
+      division, so 9 / 2 shows 4.5) followed by the number of votes.
+    -->
     <control>
       <type>fadelabel</type>
       <posX>730</posX>

@@ -23,6 +23,7 @@ namespace MPEIPlugin
     protected GUIButtonControl btnDefaults = null;
 
     public string SettingsFile { get; set; }
+    public string PackageId { get; set; }
     private bool SettingsChanged { get; set; }
     private KeyValuePair<int,string> CurrentSection { get; set; }
     private string GUID { get; set; }
@@ -60,13 +61,24 @@ namespace MPEIPlugin
         return;
       }
 
-      Match match = Regex.Match(SettingsFile, @"\\Installer\\V\d+\\(?<guid>[^\\]+)\\", RegexOptions.Singleline);
-      if (match.Success) GUID = match.Groups["guid"].Value;
+      // The package id comes with the window (GuiBase.ConfigureExtension / context menu).
+      // The path regex is only the fallback: LocationFolder is Installer\V2\<id>\<version>\
+      // and the id may be an installed-only package the online list does not know.
+      if (string.IsNullOrEmpty(PackageId))
+      {
+        Match match = Regex.Match(SettingsFile, @"\\Installer\\V\d+\\(?<guid>[^\\]+)\\", RegexOptions.Singleline);
+        if (match.Success) PackageId = match.Groups["guid"].Value;
+      }
+      GUID = PackageId;
 
       // get package details (we may have jumped from external plugin so properties may not be loaded)
-      PackageClass pk = MpeInstaller.KnownExtensions.Get(GUID, true);
-        //MpeInstaller.KnownExtensions.Items
-      SetProperties(pk);
+      PackageClass pk = null;
+      if (!string.IsNullOrEmpty(PackageId))
+      {
+        pk = MpeInstaller.InstalledExtensions.Get(PackageId, false);
+        if (pk == null) pk = MpeInstaller.KnownExtensions.Get(PackageId, true);
+      }
+      SetPackageProperties(pk);
       if (File.Exists(SettingsFile))
       {
           settings.Load(SettingsFile);
@@ -327,29 +339,10 @@ namespace MPEIPlugin
 
     private void ClearProperties()
     {
+      // Only the settings-specific property. The #MPE.Selected.* values belong to the
+      // package the info window (804) is still showing; clearing them here left the info
+      // page without plugin name, version, author, date and status when you went back.
       GUIUtils.SetProperty("#MPE.Selection.Description", string.Empty);
-
-      GUIUtils.SetProperty("#MPE.Selected.Id", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.Name", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.Version", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.Author", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.Description", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.VersionDescription", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.ReleaseDate", string.Empty);
-      GUIUtils.SetProperty("#MPE.Selected.Status", string.Empty);
-    }
-
-    private void SetProperties(PackageClass package)
-    {
-      if (package == null) return;
-      GUIUtils.SetProperty("#MPE.Selected.Id", package.GeneralInfo.Id);
-      GUIUtils.SetProperty("#MPE.Selected.Name", package.GeneralInfo.Name);
-      GUIUtils.SetProperty("#MPE.Selected.Version", package.GeneralInfo.Version.ToString());
-      GUIUtils.SetProperty("#MPE.Selected.Author", package.GeneralInfo.Author);
-      GUIUtils.SetProperty("#MPE.Selected.Description", package.GeneralInfo.ExtensionDescription);
-      GUIUtils.SetProperty("#MPE.Selected.VersionDescription", package.GeneralInfo.VersionDescription);
-      GUIUtils.SetProperty("#MPE.Selected.ReleaseDate", package.GeneralInfo.ReleaseDate.ToShortDateString());
-      GUIUtils.SetProperty("#MPE.Selected.Status", package.GeneralInfo.DevelopmentStatus);
     }
 
     private void item_OnItemSelected(GUIListItem item, GUIControl parent)

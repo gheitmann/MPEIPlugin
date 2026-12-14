@@ -35,6 +35,31 @@ namespace MPEIPlugin
       }
     }
 
+    /// <summary>
+    /// Window 803 (settings) and 804 (info) show the same package and both draw the
+    /// shared #MPE.Selected.* properties in their heading and text fields. Each window
+    /// has to fill them itself: the list's OnItemSelected event does not fire again
+    /// when the info page comes back after the settings page.
+    /// </summary>
+    public void SetPackageProperties(PackageClass package)
+    {
+      if (package == null || package.GeneralInfo == null) return;
+      GUIUtils.SetProperty("#MPE.Selected.Id", package.GeneralInfo.Id);
+      GUIUtils.SetProperty("#MPE.Selected.Name", package.GeneralInfo.Name);
+      GUIUtils.SetProperty("#MPE.Selected.Version", package.GeneralInfo.Version.ToString());
+      GUIUtils.SetProperty("#MPE.Selected.Author", package.GeneralInfo.Author);
+      GUIUtils.SetProperty("#MPE.Selected.Description", package.GeneralInfo.ExtensionDescription);
+      GUIUtils.SetProperty("#MPE.Selected.VersionDescription", package.GeneralInfo.VersionDescription);
+      GUIUtils.SetProperty("#MPE.Selected.ReleaseDate", package.GeneralInfo.ReleaseDate.ToShortDateString());
+      GUIUtils.SetProperty("#MPE.Selected.Status", package.GeneralInfo.DevelopmentStatus);
+      if (!string.IsNullOrEmpty(package.LocationFolder))
+      {
+        string icon = package.LocationFolder + "icon.png";
+        if (File.Exists(icon))
+          GUIUtils.SetProperty("#MPE.Selected.Icon", icon);
+      }
+    }
+
     public void ConfigureExtension(string id)
     {
       PackageClass pak = MpeInstaller.InstalledExtensions.Get(id, false);
@@ -44,6 +69,7 @@ namespace MPEIPlugin
         GetPackageConfigFile(pak);
         GUISettings guiSettings = (GUISettings)GUIWindowManager.GetWindow(803);
         guiSettings.SettingsFile = pak.LocationFolder + "extension_settings.xml";
+        guiSettings.PackageId = pak.GeneralInfo.Id;
         GUIWindowManager.ActivateWindow(803);
       }
       else

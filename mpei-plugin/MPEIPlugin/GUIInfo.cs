@@ -59,6 +59,9 @@ namespace MPEIPlugin
 
       if (Package != null)
       {
+        // Coming back from the settings page (803) no list event fires again: put the
+        // package properties into #MPE.Selected.* here so heading and details still match.
+        SetPackageProperties(Package);
         settings.Load(SettingsFile);
         PackageClass pak = MpeInstaller.InstalledExtensions.Get(Package);
 

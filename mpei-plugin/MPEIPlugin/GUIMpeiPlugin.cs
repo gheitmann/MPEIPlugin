@@ -2194,7 +2194,7 @@ namespace MPEIPlugin
                 GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", siteItem.FileUrl ?? string.Empty);
                 GUIUtils.SetProperty("#MPE.Selected.Screenshots", (siteItem.Images != null ? siteItem.Images.Count : 0).ToString(CultureInfo.InvariantCulture));
                 GUIUtils.SetProperty("#MPE.Selected.Downloads", siteItem.Downloads);
-                GUIUtils.SetProperty("#MPE.Selected.Hits", siteItem.Hits);
+                GUIUtils.SetProperty("#MPE.Selected.Hits", FormatHits(siteItem.Hits));
                 GUIUtils.SetProperty("#MPE.Selected.Rating", siteItem.Rating);
                 GUIUtils.SetProperty("#MPE.Selected.Status", siteItem.Status);
                 GUIUtils.SetProperty("#MPE.Selected.Votes", siteItem.Votes);
@@ -2275,6 +2275,15 @@ namespace MPEIPlugin
         }
 
         /// <summary>
+        /// The site prints view counts with a comma as thousands separator
+        /// ("391,625"); show them with dots ("391.625").
+        /// </summary>
+        internal static string FormatHits(string value)
+        {
+            return string.IsNullOrEmpty(value) ? string.Empty : value.Replace(",", ".");
+        }
+
+        /// <summary>
         /// Installed packages only know what their own manifest says, so hits,
         /// rating, votes, compatibility and the "New"/"Featured" badges are
         /// empty for them - those values exist on the site only. Copy them from
@@ -2295,7 +2304,7 @@ namespace MPEIPlugin
             }
 
             GUIUtils.SetProperty("#MPE.Selected.Downloads", repo.Downloads ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.Hits", repo.Hits ?? string.Empty);
+            GUIUtils.SetProperty("#MPE.Selected.Hits", FormatHits(repo.Hits));
             GUIUtils.SetProperty("#MPE.Selected.Rating", repo.Rating ?? string.Empty);
             GUIUtils.SetProperty("#MPE.Selected.Votes", repo.Votes ?? string.Empty);
             GUIUtils.SetProperty("#MPE.Selected.DateAdded", repo.DateAdded ?? string.Empty);

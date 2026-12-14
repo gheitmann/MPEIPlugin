@@ -61,7 +61,7 @@ namespace MPEIPlugin
         DateTime _LastInstalledTimeStamp = DateTime.MinValue;
         public static List<string> ignoredFullScreenPackages = new List<string>();
         private MPSiteUtil SiteUtil = new MPSiteUtil();
-        private RepoIndex _repoIndex = new RepoIndex(Config.GetFile(Config.Dir.Cache, "mpei-repoindex.txt"));
+        private RepoIndex _repoIndex { get { return RepositoryIndex; } }
         private int _repoIndexGeneration = -1;
         private List<MPRelease> NewReleases = new List<MPRelease>();
         string currentFolder = string.Empty;
@@ -2272,52 +2272,6 @@ namespace MPEIPlugin
             {
                 ClearProperties();
             }
-        }
-
-        /// <summary>
-        /// The site prints view counts with a comma as thousands separator
-        /// ("391,625"); show them with dots ("391.625").
-        /// </summary>
-        internal static string FormatHits(string value)
-        {
-            return string.IsNullOrEmpty(value) ? string.Empty : value.Replace(",", ".");
-        }
-
-        /// <summary>
-        /// Installed packages only know what their own manifest says, so hits,
-        /// rating, votes, compatibility and the "New"/"Featured" badges are
-        /// empty for them - those values exist on the site only. Copy them from
-        /// the name index, so installed and online entries look the same.
-        /// </summary>
-        void ApplyRepositoryValues(PackageClass pak)
-        {
-            if (pak == null)
-            {
-                return;
-            }
-
-            SiteItems repo;
-            if (!_repoIndex.TryGet(pak.GeneralInfo.Name, out repo) || repo == null)
-            {
-                Log.Debug("[MPEI] No repository entry for installed extension '{0}'", pak.GeneralInfo.Name);
-                return;
-            }
-
-            GUIUtils.SetProperty("#MPE.Selected.Downloads", repo.Downloads ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.Hits", FormatHits(repo.Hits));
-            GUIUtils.SetProperty("#MPE.Selected.Rating", repo.Rating ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.Votes", repo.Votes ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.DateAdded", repo.DateAdded ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.CompatibileVersions", repo.CompatibleVersions ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.CompatibleVersions", repo.CompatibleVersions ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.JustAded", repo.JustAdded ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.JustAdded", repo.JustAdded ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.New", repo.JustAdded ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.Featured", repo.EditorPick ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", repo.EditorPick ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.Popular", repo.Popular ? "true" : "false");
-            GUIUtils.SetProperty("#MPE.Selected.FileName", repo.File ?? string.Empty);
-            GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", repo.FileUrl ?? string.Empty);
         }
 
         /// <summary>

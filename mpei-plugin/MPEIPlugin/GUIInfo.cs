@@ -61,7 +61,10 @@ namespace MPEIPlugin
       {
         // Coming back from the settings page (803) no list event fires again: put the
         // package properties into #MPE.Selected.* here so heading and details still match.
+        // The values that live in the repository index (views, rating, description fallback)
+        // go with them - after the trip to 803 they were blank on the info page.
         SetPackageProperties(Package);
+        ApplyRepositoryValues(Package);
         settings.Load(SettingsFile);
         PackageClass pak = MpeInstaller.InstalledExtensions.Get(Package);
 

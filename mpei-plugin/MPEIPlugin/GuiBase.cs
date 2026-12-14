@@ -19,6 +19,24 @@ namespace MPEIPlugin
     public QueueCommandCollection queue = new QueueCommandCollection();
     public SiteItems SiteItem = null;
 
+    private static RepoIndex repositoryIndex;
+
+    /// <summary>
+    /// One name index over the online repository for all windows (801 list, 803
+    /// settings, 804 info). The cache file is the same for every instance.
+    /// </summary>
+    public static RepoIndex RepositoryIndex
+    {
+      get
+      {
+        if (repositoryIndex == null)
+        {
+          repositoryIndex = new RepoIndex(Config.GetFile(Config.Dir.Cache, "mpei-repoindex.txt"));
+        }
+        return repositoryIndex;
+      }
+    }
+
 
     public void GetPackageConfigFile(PackageClass pk)
     {
@@ -57,6 +75,62 @@ namespace MPEIPlugin
         string icon = package.LocationFolder + "icon.png";
         if (File.Exists(icon))
           GUIUtils.SetProperty("#MPE.Selected.Icon", icon);
+      }
+    }
+
+    /// <summary>
+    /// The site prints view counts with a comma as thousands separator
+    /// ("391,625"); show them with dots ("391.625").
+    /// </summary>
+    internal static string FormatHits(string value)
+    {
+      return string.IsNullOrEmpty(value) ? string.Empty : value.Replace(",", ".");
+    }
+
+    /// <summary>
+    /// Installed packages only know what their own manifest says, so hits,
+    /// rating, votes, compatibility and the "New"/"Featured" badges are
+    /// empty for them - those values exist on the site only. Copy them from
+    /// the name index, so installed and online entries look the same.
+    /// Also used by the info window (804) on every load: after a trip to the
+    /// settings page (803) or back from the list these shared properties can
+    /// be blank, and the info page has to fill them itself.
+    /// </summary>
+    public void ApplyRepositoryValues(PackageClass pak)
+    {
+      if (pak == null || pak.GeneralInfo == null)
+      {
+        return;
+      }
+
+      SiteItems repo;
+      if (!RepositoryIndex.TryGet(pak.GeneralInfo.Name, out repo) || repo == null)
+      {
+        Log.Debug("[MPEI] No repository entry for installed extension '{0}'", pak.GeneralInfo.Name);
+        return;
+      }
+
+      GUIUtils.SetProperty("#MPE.Selected.Downloads", repo.Downloads ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.Hits", FormatHits(repo.Hits));
+      GUIUtils.SetProperty("#MPE.Selected.Rating", repo.Rating ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.Votes", repo.Votes ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.DateAdded", repo.DateAdded ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.CompatibileVersions", repo.CompatibleVersions ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.CompatibleVersions", repo.CompatibleVersions ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.JustAded", repo.JustAdded ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.JustAdded", repo.JustAdded ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.New", repo.JustAdded ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.Featured", repo.EditorPick ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.DeveloperPick", repo.EditorPick ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.Popular", repo.Popular ? "true" : "false");
+      GUIUtils.SetProperty("#MPE.Selected.FileName", repo.File ?? string.Empty);
+      GUIUtils.SetProperty("#MPE.Selected.DownloadUrl", repo.FileUrl ?? string.Empty);
+
+      // Some old packages ship without a description in their manifest; the
+      // directory entry carries one, so the info page is not left blank.
+      if (string.IsNullOrEmpty(pak.GeneralInfo.ExtensionDescription) && !string.IsNullOrEmpty(repo.Descriptions))
+      {
+        GUIUtils.SetProperty("#MPE.Selected.Description", repo.Descriptions);
       }
     }
 

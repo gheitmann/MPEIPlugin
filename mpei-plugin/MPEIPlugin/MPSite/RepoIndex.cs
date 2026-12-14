@@ -29,7 +29,7 @@ namespace MPEIPlugin.MPSite
     private const int PageSize = 20;
     private const int MaxPages = 40;
     private const int CacheHours = 24;
-    private const string CacheHeader = "MPEI-RepoIndex-1";
+    private const string CacheHeader = "MPEI-RepoIndex-2";
 
     private readonly object sync = new object();
     private readonly string cacheFile;
@@ -422,6 +422,7 @@ namespace MPEIPlugin.MPSite
             .Append(item.EditorPick ? '1' : '0')
             .Append(item.JustAdded ? '1' : '0')
             .Append(item.Popular ? '1' : '0')
+            .Append('|').Append(Escape(item.Descriptions))
             .AppendLine();
         }
 
@@ -484,7 +485,8 @@ namespace MPEIPlugin.MPSite
             File = fields[13],
             EditorPick = fields[14].Length > 0 && fields[14][0] == '1',
             JustAdded = fields[14].Length > 1 && fields[14][1] == '1',
-            Popular = fields[14].Length > 2 && fields[14][2] == '1'
+            Popular = fields[14].Length > 2 && fields[14][2] == '1',
+            Descriptions = fields.Length > 15 ? fields[15] : string.Empty
           };
           result[fields[0]] = item;
         }

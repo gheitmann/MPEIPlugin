@@ -1,152 +1,150 @@
-# MyExtensions2 — Umbau für MediaPortal 1.39 und den neuen Extension-Server
+# MyExtensions2 — Rebuild for MediaPortal 1.39 and the new extension server
 
-Stand: 12. Dezember 2026 · Plugin-Version 1.6.0.0 · Ziel: MediaPortal 1.39 (x64)
+As of: December 12, 2026 · Plugin version 1.6.0.0 · Target: MediaPortal 1.39 (x64)
 
-## Ausgangslage
+## Starting point
 
-Das Plugin (Arbeitsname *MyExtensions2*, Fenster 801 „Extensions“) liest den
-Extension-Server von team-mediaportal.com. Der Server wurde auf ein neues
-Repository-Modul (Joomla, „modern gallery“) umgestellt. Seitdem lief das Plugin
-ins Leere:
+The plugin (working name *MyExtensions2*, window 801 "Extensions") reads the
+extension server of team-mediaportal.com. The server was moved to a new
+repository module (Joomla, "modern gallery"). Since then the plugin ran
+into nothing:
 
-| Symptom | Ursache |
+| Symptom | Cause |
 | --- | --- |
-| Keine Kategorien, keine Einträge | Alte Regexe suchten nach `shadowbox.ca.`, `caption">Author`, `listing-desc` – dieses Markup gibt es nicht mehr |
-| Falsche Download-Dateinamen | Download-Links zeigen jetzt auf `index.php?option=com_customtree&task=att_download…`; der Dateiname steht nur noch im `Content-Disposition`-Header (`filename*=UTF-8''…`) |
-| Sortierung kaputt | `Compare()` gab für den Online-Bereich konstant `-1` zurück → MP meldete „IComparer.Compare() liefert inkonsistente Ergebnisse“ und sortierte gar nicht |
-| Liste „Recently Updated“, „Featured“, „Popular“ leer | Diese Endpunkte (`/extensions/recently-updated`, `/extensions/featured-listing`, `/extensions/popular-listing-2`, `/extensions/most-favoured`, `/extensions/new-listing`) antworten mit HTTP 404 |
-| Plugin wird nicht geladen | `[CompatibleVersion]` stand auf `1.1.6.27644` |
+| No categories, no entries | Old regexes looked for `shadowbox.ca.`, `caption">Author`, `listing-desc` – this markup no longer exists |
+| Wrong download file names | Download links now point to `index.php?option=com_customtree&task=att_download…`; the file name is now only in the `Content-Disposition` header (`filename*=UTF-8''…`) |
+| Sorting broken | `Compare()` always returned `-1` for the online section → MP reported "IComparer.Compare() returns inconsistent results" and did not sort at all |
+| "Recently Updated", "Featured", "Popular" lists empty | These endpoints (`/extensions/recently-updated`, `/extensions/featured-listing`, `/extensions/popular-listing-2`, `/extensions/most-favoured`, `/extensions/new-listing`) respond with HTTP 404 |
+| Plugin is not loaded | `[CompatibleVersion]` was set to `1.1.6.27644` |
 
-## Was umgebaut wurde
+## What was rebuilt
 
-### 1. Neuer Parser (`MPSite/MPSiteUtil.cs`)
+### 1. New parser (`MPSite/MPSiteUtil.cs`)
 
-* Kategoriebaum aus `<nav class="mp-directory-nav">` mit `<ul data-level="N">`.
-  Die Verschachtelung wird über einen Stack verfolgt, weil nach einem
-  Unterbaum kein Tag die vorherige Ebene wiederherstellt.
-* Anker werden als ganzes Tag gelesen und die Attribute danach ausgewertet –
-  die Attributreihenfolge (`class` vs. `href`) ist auf der Seite nicht stabil.
-* Ansichten, die es weiterhin gibt, werden als Schnellzugriffe eingeblendet:
+* Category tree from `<nav class="mp-directory-nav">` with `<ul data-level="N">`.
+  The nesting is tracked via a stack because after a
+  subtree no tag restores the previous level.
+* Anchors are read as a whole tag and the attributes are evaluated afterwards –
+  the attribute order (`class` vs. `href`) is not stable on the page.
+* Views that still exist are shown as quick links:
   `Most Reviewed`, `Top Rated`, `Most Rated`, `Most Popular`,
   `Most Installed`, `Recently Updated`, `Recently Added`.
-* Übersichts-Links („Add Category“, „Search by …“) werden aus dem Baum
-  gefiltert, sonst landen sie als leere Kategorien in der Liste.
-* Der alte Parser bleibt als Fallback erhalten, falls eine Seite (Cache,
-  Mirror) noch das alte Markup liefert.
+* Overview links ("Add Category", "Search by …") are filtered out of the tree,
+  otherwise they end up as empty categories in the list.
+* The old parser is kept as a fallback in case a page (cache,
+  mirror) still serves the old markup.
 
-### 2. Detailseiten (`MPSite/SiteItems.cs`)
+### 2. Detail pages (`MPSite/SiteItems.cs`)
 
-* Definitionsliste auslesen: `Submitted By`, `Version`, `Status`,
+* Parse the definition list: `Submitted By`, `Version`, `Status`,
   `Last Update`, `Date Added`.
-* Zähler und Bewertung: `<strong>2,379</strong><span>views</span>` bzw.
-  `<strong>4.5</strong><span>12 votes>`. Die Seite bewertet 0–5, das Plugin
-  rechnet auf die 10-Sterne-Skala um.
-* Kurzbeschreibung aus `<p class="modern-lead">`.
-* Download: `href` aus `a.repo-release-download`, Dateiname aus
-  `small.repo-release-file` (Format `Name · 2.43 MB`).
-* Screenshots über `data-modern-thumb`.
-* `LoadFileName()` liest jetzt `filename*=UTF-8''…` vor `filename=`, weil der
-  Legacy-Token nur `"download"` heißt; fehlt beides, wird der Query-Link
-  erkannt und der Dateiname aus dem Pfad abgeleitet.
+* Counters and rating: `<strong>2,379</strong><span>views</span>` and
+  `<strong>4.5</strong><span>12 votes>`. The page rates 0–5, the plugin
+  converts to the 10-star scale.
+* Short description from `<p class="modern-lead">`.
+* Download: `href` from `a.repo-release-download`, file name from
+  `small.repo-release-file` (format `Name · 2.43 MB`).
+* Screenshots via `data-modern-thumb`.
+* `LoadFileName()` now reads `filename*=UTF-8''…` before `filename=`, because the
+  legacy token is only `"download"`; if both are missing, the query link is
+  detected and the file name is derived from the path.
 
-### 3. Sortierung (`GUIMpeiPlugin.Compare`)
+### 3. Sorting (`GUIMpeiPlugin.Compare`)
 
-Vollständig neu, mit garantiert konsistenter Ordnung:
+Completely new, with a guaranteed consistent order:
 
-* `null`-Behandlung, `".."` und „Alle“ bleiben unabhängig von der
-  Sortierrichtung oben.
-* Ordner vor Dateien.
-* Danach nach Name, Typ (`DevelopmentStatus` bzw. `Status`), Datum
-  (`ReleaseDate` / `DateUpdated`) oder Beliebtheit (`Hits`) und Bewertung.
-* Gleiche Werte werden über den Namen stabil getrennt – damit ist die
-  Vergleichsfunktion transitiv und MP kann sortieren.
+* `null` handling; `".."` and "All" stay at the top regardless of the
+  sort direction.
+* Folders before files.
+* Then by name, type (`DevelopmentStatus` or `Status`), date
+  (`ReleaseDate` / `DateUpdated`) or popularity (`Hits`) and rating.
+* Equal values are stably separated by name – this makes the
+  compare function transitive and MP can sort.
 
-### 4. Kleinere Anpassungen
+### 4. Minor adjustments
 
-* `UpgradeAdvisor`: `out string strMessageId` (C# 7) durch klassische
-  Deklaration ersetzt, damit der Code auch mit dem mitgelieferten
-  .NET-Framework-Compiler (C# 5) baut.
-* `[CompatibleVersion("1.39.0.0")]`, Version 1.6.0.0, AnyCPU.
-* Logging: `[MPEI] Loaded N repository categories`, `[MPEI] <Ansicht>: N
-  Einträge von <URL>`, `[MPEI] OnClick(...)` – damit lässt sich ein Lauf ohne
-  Screenshot prüfen.
+* `UpgradeAdvisor`: `out string strMessageId` (C# 7) replaced by a classic
+  declaration, so the code also builds with the bundled
+  .NET Framework compiler (C# 5).
+* `[CompatibleVersion("1.39.0.0")]`, version 1.6.0.0, AnyCPU.
+* Logging: `[MPEI] Loaded N repository categories`, `[MPEI] <view>: N
+  entries from <URL>`, `[MPEI] OnClick(...)` – this allows checking a run without a
+  screenshot.
 
-### 5. Paketierung
+### 5. Packaging
 
-`Setup/mpeiplugin-1.39.xmp2` (aus dem eingecheckten Manifest erzeugt) wird mit
-`MPEMaker.exe` (aus der MP-1.39-Installation) gebaut:
+`Setup/mpeiplugin-1.39.xmp2` (generated from the checked-in manifest) is built with
+`MPEMaker.exe` (from the MP 1.39 installation):
 
 * `%Plugins%\Windows\MPEIPlugin.dll` (AnyCPU)
-* `%Base%\MPEIHelper.exe` – beide Architekturen im selben Paket
-  (`Condition="PlatformTarget_x86"` bzw. `"PlatformTarget_x64"`); MP 1.39
-  erscheint als x64- **und** x86-Installer, MpeCore wählt beim Installieren
-  anhand der laufenden Bitness.
+* `%Base%\MPEIHelper.exe` – both architectures in the same package
+  (`Condition="PlatformTarget_x86"` or `"PlatformTarget_x64"`); MP 1.39
+  ships as an x64 **and** x86 installer, MpeCore chooses during installation
+  based on the running bitness.
 * `%Base%\extension_settings.xml`
-* Sprachdateien (`%Language%\MPEI`, 22 Sprachen)
-* Skin-Dateien für `DefaultWideHD` (MP-1.39-Standardskin), `DefaultWide` und
-  `Default` – 1280×720, damit das Fenster auf einer frischen Installation
-  sofort bedienbar ist.
+* Language files (`%Language%\MPEI`, 22 languages)
+* Skin files for `DefaultWideHD` (MP 1.39 default skin), `DefaultWide` and
+  `Default` – 1280×720, so the window is immediately usable on a fresh installation.
 
-### 6. Repository-Werte für installierte Erweiterungen (1.6.0.3)
+### 6. Repository values for installed extensions (1.6.0.3)
 
-Aufrufe, Bewertung, Stimmen, „Kompatibel mit" und die Badges stehen nur auf der
-Webseite; ein installiertes Paket kennt nur sein eigenes Manifest. Deshalb baut
-`MPSite/RepoIndex.cs` beim Öffnen des Fensters im Hintergrund einen Namensindex
-über `/extensions/all` (16 Seiten, 20 Einträge je Seite, 150 ms Pause) und
-hält ihn 24 h in `%Cache%\mpei-repoindex.txt` (312 Einträge, ~55 KB). Die
-Selektion eines installierten Pakets schlägt den Namen nach und setzt
+Hits, rating, votes, "compatible with" and the badges exist only on the
+website; an installed package only knows its own manifest. Therefore
+`MPSite/RepoIndex.cs` builds a name index in the background over
+`/extensions/all` when the window opens (16 pages, 20 entries per page, 150 ms pause) and
+keeps it for 24 h in `%Cache%\mpei-repoindex.txt` (312 entries, ~55 KB). The
+selection of an installed package looks up the name and sets
 `#MPE.Selected.Hits/.Rating/.Votes/.Downloads/.CompatibleVersions/.DateAdded`
-sowie `JustAded`/`New`/`Featured`/`DeveloperPick`; eingetroffen Werte schiebt
-`OnAction` auf dem GUI-Thread nach, damit aus dem Worker keine Properties
-gesetzt werden.
+as well as `JustAded`/`New`/`Featured`/`DeveloperPick`; arriving values are pushed
+by `OnAction` on the GUI thread, so no properties are set from the worker.
 
-Namensabgleich in vier Stufen: exakt, ohne Leerzeichen („WorldWeather" →
-„World Weather"), dann Präfix mit Zusatz, der nur Dekoration ist
-(„ShowTimes Plugin Suite V3", „Extensions 1.6.0"), dann Plural („BingImage" →
-„Bing Images"). Zusätze wie „Extended" oder „.Fm" gelten bewusst nicht als
-Deko, sonst landet „Titan" auf „Titan Extended" und „YouTube" auf „Youtube.Fm".
+Name matching in four stages: exact, without spaces ("WorldWeather" →
+"World Weather"), then prefix with a suffix that is only decoration
+("ShowTimes Plugin Suite V3", "Extensions 1.6.0"), then plural ("BingImage" →
+"Bing Images"). Suffixes like "Extended" or ".Fm" deliberately do not count as
+decoration, otherwise "Titan" ends up on "Titan Extended" and "YouTube" on "Youtube.Fm".
 
-Messung (`tests/RepoProbe.exe` gegen das Live-Verzeichnis): 312 Einträge in
-9,5 s, Cache-Lesen 30 ms, 28 von 35 Testnamen zugeordnet — die sieben
-Fehlschläge sind Erweiterungen, die es im Verzeichnis nicht (mehr) gibt:
-Backdrop, Backdrop (MP 1.39), Titan, GUIWikipedia, Wikipedia, YouTube und ein
-Fantasiename als Gegenprobe.
+Measurement (`tests/RepoProbe.exe` against the live directory): 312 entries in
+9.5 s, cache read 30 ms, 28 of 35 test names matched — the seven
+failures are extensions that do not (or no longer) exist in the directory:
+Backdrop, Backdrop (MP 1.39), Titan, GUIWikipedia, Wikipedia, YouTube and a
+made-up name as a control.
 
-### Skins: der Mechanismus im Manifest
+### Skins: the mechanism in the manifest
 
-Das Paket kopiert die Skin-Ordner nicht direkt nach `%Skin%`, sondern nach
-`%Config%\Extensions\Skin\<Variante>` (`ProjectSettings/FolderGroups`) und ein
-Install-Skript (`ActionItem` mit `ConditionGroup=<Gruppe>`) verteilt sie in den
-aktiven Skin. Dabei waren zwei Fehler im eingecheckten Manifest:
+The package does not copy the skin folders directly to `%Skin%`, but to
+`%Config%\Extensions\Skin\<variant>` (`ProjectSettings/FolderGroups`), and an
+install script (`ActionItem` with `ConditionGroup=<group>`) distributes them into the
+active skin. There were two errors in the checked-in manifest:
 
-1. Die `<Folder>`-Pfade lauteten `..\MPEIPlugin\Resources\…` – relativ zur
-   `.xmp2` in `Setup\` zeigt das auf `C:\OpenCode\mpei-plugin\MPEIPlugin`,
-   das Verzeichnis heißt aber `mpei-plugin\MPEIPlugin`. MPEMaker überspringt
-   fehlende Ordner still, das Paket enthielt deshalb **keine** Skin- und
-   Sprachdateien.
-2. Die Skripte suchten für MP ≥ 1.3 nach `Skin\DefaultWide_MP1.3`, während das
-   Paket nach `Skin\DefaultWide` kopiert. Ergebnis: `Directory.GetFiles` wirft,
-   `catch {}` schluckt es, es passiert nichts.
+1. The `<Folder>` paths were `..\MPEIPlugin\Resources\…` – relative to the
+   `.xmp2` in `Setup\` this points to `C:\OpenCode\mpei-plugin\MPEIPlugin`,
+   but the directory is named `mpei-plugin\MPEIPlugin`. MPEMaker silently skips
+   missing folders, so the package therefore contained **no** skin and
+   language files.
+2. The scripts looked for `Skin\DefaultWide_MP1.3` for MP ≥ 1.3, while the
+   package copies to `Skin\DefaultWide`. Result: `Directory.GetFiles` throws,
+   `catch {}` swallows it, nothing happens.
 
-Beides ist korrigiert; die Skripte lesen jetzt den Ordner, den das Paket
-wirklich anlegt, und `DefaultWideHD` hat einen eigenen Ressourcenordner,
--eintrag und -installationsschritt.
+Both are fixed; the scripts now read the folder the package
+actually creates, and `DefaultWideHD` has its own resource folder,
+-entry and installation step.
 
-Ergebnis: `Setup/Extensions-1.6.0.1.mpe1` (74 Einträge, 651.304 Bytes, SHA256
-`bc5c1bdc394cf915fdaadd2a0e5127f10e04f5a23e1f711b5721548b2c38cfb4`: 3 Skins à
-4 XML, 22 Sprachdateien, Skin-Medien, beide Helper, Plugin-DLL).
+Result: `Setup/Extensions-1.6.0.1.mpe1` (74 entries, 651,304 bytes, SHA256
+`bc5c1bdc394cf915fdaadd2a0e5127f10e04f5a23e1f711b5721548b2c38cfb4`: 3 skins ×
+4 XML, 22 language files, skin media, both helpers, plugin DLL).
 
 
-## Werkzeuge auf diesem Rechner
+## Tools on this machine
 
-| Zweck | Werkzeug |
+| Purpose | Tool |
 | --- | --- |
-| Compiler | Roslyn `csc.dll` aus dem .NET SDK 8.0.428, benutzerlokal unter `C:\Users\49152\.dotnet` (`dotnet-install.ps1 -Channel 8.0 -InstallDir %USERPROFILE%\.dotnet`, ohne Adminrechte) |
-| Zielplattform | .NET Framework 4.7.2 Reference Assemblies aus `Microsoft.NETFramework.ReferenceAssemblies.net472` 1.0.3 (NuGet, entpackt nach `%TEMP%\opencode\net472ref`) |
-| Paketbau | `MPEMaker.exe` aus der MP-1.39-Installation |
-| Testclient | `runtime-test` (MP 1.39 x64) mit `MpeInstallTest2.exe` |
+| Compiler | Roslyn `csc.dll` from the .NET SDK 8.0.428, user-local under `C:\Users\49152\.dotnet` (`dotnet-install.ps1 -Channel 8.0 -InstallDir %USERPROFILE%\.dotnet`, without admin rights) |
+| Target platform | .NET Framework 4.7.2 reference assemblies from `Microsoft.NETFramework.ReferenceAssemblies.net472` 1.0.3 (NuGet, unpacked to `%TEMP%\opencode\net472ref`) |
+| Package build | `MPEMaker.exe` from the MP 1.39 installation |
+| Test client | `runtime-test` (MP 1.39 x64) with `MpeInstallTest2.exe` |
 
-Aufruf (Beispiel Plugin):
+Invocation (plugin example):
 
 ```bash
 dotnet exec %USERPROFILE%\.dotnet\sdk\8.0.428\Roslyn\bincore\csc.dll \
@@ -156,44 +154,43 @@ dotnet exec %USERPROFILE%\.dotnet\sdk\8.0.428\Roslyn\bincore\csc.dll \
   -reference:"C:\Program Files\Team MediaPortal\MediaPortal\Core.dll" ...
 ```
 
-`-nostdlib+` mit expliziten 4.7.2-Referenzen ersetzt das fehlende Targeting-Pack
-im MSBuild-Sinn: der Compiler nimmt dann genau die 4.7.2-Referenzassemblys statt
-der eigenen. Die Helper werden mit denselben Quellen einmal `-platform:x64` und
-einmal `-platform:x86` gebaut.
+`-nostdlib+` with explicit 4.7.2 references replaces the missing targeting pack
+in the MSBuild sense: the compiler then uses exactly the 4.7.2 reference assemblies instead
+of its own. The helpers are built with the same sources once with `-platform:x64` and
+once with `-platform:x86`.
 
-Der frühere C#-5-Workaround (`out string` umgeschrieben) bleibt im Code, weil er
-auch mit dem Framework-Compiler läuft; mit Roslyn ist er nicht mehr nötig.
+The earlier C# 5 workaround (`out string` rewritten) remains in the code because it
+also runs with the framework compiler; with Roslyn it is no longer needed.
 
-## Prüfungen
+## Checks
 
-| Prüfung | Ergebnis |
+| Check | Result |
 | --- | --- |
-| Kompilieren gegen MP 1.39 (`Core/Utils/Common.Utils/Dialogs/MpeCore/Databases/SharpDX`) | fehlerfrei |
-| Parser gegen die Live-Seite (`tests/ParserCheck.exe`) | 48 Kategorien, 6 Wurzelknoten + 7 Schnellzugriffe |
-| Eintragsliste `Most Reviewed` | 20 Einträge |
-| Eintragsliste `Movies & Videos` | 20 Einträge |
-| Detailseite | Autor `High_Five`, Version `1.1`, Status `Stable`, Datum, Hits, Bewertung, Dateiname, 3 Screenshots |
-| Download-Link | HTTP 200, 2.548.159 Bytes, gültiges ZIP/MPE1, `filename*=…mpe1` |
-| MPE1-Installationstest (x64 **und** x86 Prüf-EXE) | `platform=True`, `installable=70`, x86 wählt `MPEIHelper.exe` = 0x14c, Skins `Default`, `DefaultWide`, `DefaultWideHD` unter `%Config%\Extensions\Skin`, 22 Sprachdateien |
-| Lauf im Test-Client (MP 1.39, x64) | `Loaded 48 repository categories`, `Most Reviewed Extensions: 20 entries`, Detailseite öffnet, keine Sortierfehler |
-| Lauf im 32-Bit-Client (`runtime-test-x86`, MP 1.39 x86) | `[MPEI] Loaded 48 repository categories`, Fenster 801 rendert die Kategorienliste, keine Ladefehler |
+| Compiling against MP 1.39 (`Core/Utils/Common.Utils/Dialogs/MpeCore/Databases/SharpDX`) | error-free |
+| Parser against the live page (`tests/ParserCheck.exe`) | 48 categories, 6 root nodes + 7 quick links |
+| `Most Reviewed` entry list | 20 entries |
+| `Movies & Videos` entry list | 20 entries |
+| Detail page | author `High_Five`, version `1.1`, status `Stable`, date, hits, rating, file name, 3 screenshots |
+| Download link | HTTP 200, 2,548,159 bytes, valid ZIP/MPE1, `filename*=…mpe1` |
+| MPE1 installation test (x64 **and** x86 test EXE) | `platform=True`, `installable=70`, x86 chooses `MPEIHelper.exe` = 0x14c, skins `Default`, `DefaultWide`, `DefaultWideHD` under `%Config%\Extensions\Skin`, 22 language files |
+| Run in the test client (MP 1.39, x64) | `Loaded 48 repository categories`, `Most Reviewed Extensions: 20 entries`, detail page opens, no sorting errors |
+| Run in the 32-bit client (`runtime-test-x86`, MP 1.39 x86) | `[MPEI] Loaded 48 repository categories`, window 801 renders the category list, no load errors |
 
-## Bekannte Grenzen
+## Known limits
 
-* **Download-Zähler**: Die neue Seite zeigt nur Aufrufe (`views`), keinen
-  Downloadzähler. `#MPE.Selected.Downloads` bleibt daher leer; die Sortierung
-  „Downloads“ nutzt die Aufrufe.
-* **Kompatibilitätsangaben**: Das neue Repository führt keine
-  MediaPortal-Versionsmarken mehr, deshalb ist `CompatibleVersions` leer.
-* **Featured/Developer-Pick**: Gibt es nur noch als Badge auf der Karte, nicht
-  mehr als eigene Liste. Das Kennzeichen wird weiterhin gelesen und im Skin
-  angezeigt.
-* **Helper-Bitness**: Beide Helper werden aus denselben Quellen gebaut; die
-  Auswahl trifft MpeCore über `Condition="PlatformTarget_*"`. Geprüft mit einer
-  x86-Prüf-EXE gegen eine x86-Installation (installiert 0x14c) und im laufenden
-  32-Bit-Client. Der Helper selbst wurde noch nicht bis zum Abschluss eines
-  Downloads durchgeklickt.
-* Das Plugin bringt nur die Skins `Default`, `DefaultWide`, `DefaultWideHD`
-  mit. Fremdskins (Titan, Backdrop, PureVisionHD …) liefern ihre
-  `myextensions2.xml` selbst; sie funktionieren unverändert, weil sich die
-  Skin-Properties nicht geändert haben.
+* **Download counter**: The new page only shows views (`views`), not a
+  download counter. `#MPE.Selected.Downloads` therefore remains empty; the "Downloads"
+  sorting uses the views.
+* **Compatibility information**: The new repository no longer carries
+  MediaPortal version tags, so `CompatibleVersions` is empty.
+* **Featured/Developer pick**: Now only exists as a badge on the card, no longer
+  as its own list. The flag is still read and shown in the skin.
+* **Helper bitness**: Both helpers are built from the same sources; the
+  selection is made by MpeCore via `Condition="PlatformTarget_*"`. Tested with an
+  x86 test EXE against an x86 installation (installs 0x14c) and in the running
+  32-bit client. The helper itself has not yet been clicked through to the completion of a
+  download.
+* The plugin only ships the skins `Default`, `DefaultWide`, `DefaultWideHD`.
+  Third-party skins (Titan, Backdrop, PureVisionHD …) provide their own
+  `myextensions2.xml`; they work unchanged because the
+  skin properties have not changed.

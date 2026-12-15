@@ -1,36 +1,37 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!--version="1.0" encoding="utf-8" standalone="yes"-->
 <window>
   <id>804</id>
   <defaultcontrol>2</defaultcontrol>
   <allowoverlay>yes</allowoverlay>
+  <define>#selecteditem:#MPE.Selected.Name</define>
   <controls>
     <control>
       <description>BG</description>
       <type>image</type>
       <id>1</id>
-      <texture>Animations\Background_stage.png</texture>
-      <width>1280</width>
-      <height>720</height>
-    </control>    
+      <texture>BH extensions.jpg</texture>
+      <width>1920</width>
+      <height>1080</height>
+      <colordiffuse>90ffffff</colordiffuse>
+    </control>
+    <import>common.window.xml</import>
     <import>common.time.xml</import>
     <control>
-      <type>label</type>
-      <id>1</id>
-      <posX>60</posX>
-      <posY>27</posY>
-      <label>#MPE.Selected.Name</label>
-      <font>font16</font>
-      <align>left</align>
-      <textcolor>White</textcolor>
-			<width>680</width>
-      <animation effect="Fade" time="250">WindowOpen</animation>
-      <animation effect="Fade" time="100">WindowClose</animation>
+      <description>General Overlay</description>
+      <id>0</id>
+      <type>image</type>
+      <posX>0</posX>
+      <posY>45</posY>
+      <width>1920</width>
+      <height>1080</height>
+      <texture>general_overlay.png</texture>
     </control>
     <control>
       <description>Action Buttons</description>
       <type>group</type>
-      <posX>40</posX>
-      <posY>165</posY>
+      <posX>75</posX>
+      <posY>260</posY>
       <layout>StackLayout(0, Vertical, true)</layout>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
@@ -117,193 +118,181 @@
     </control>
     <control>
       <type>image</type>
-      <posX>1016</posX>
-      <posY>98</posY>
-      <width>228</width>
-      <height>192</height>
+      <posX>1600</posX>
+      <posY>260</posY>
+      <width>250</width>
+      <height>250</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#MPE.Selected.Icon</texture>
-      <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>174</posY>
-      <width>249</width>
-      <label>#MPEI.Translation.Version.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>261</posY>
+      <width>373</width>
+      <label>#MPEI.Translation.Version.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>174</posY>
-      <width>426</width>
+      <posX>830</posX>
+      <posY>261</posY>
+      <width>639</width>
       <label>v#MPE.Selected.Version</label>
       <font>font11</font>
+      <textcolor>lightgray</textcolor>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>204</posY>
-      <width>249</width>
-      <label>#MPEI.Translation.Author.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>306</posY>
+      <width>373</width>
+      <label>#MPEI.Translation.Author.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>204</posY>
-      <width>380</width>
+      <posX>830</posX>
+      <posY>306</posY>
+      <width>570</width>
       <label>#MPE.Selected.Author</label>
       <font>font11</font>
+      <textcolor>lightgray</textcolor>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>234</posY>
-      <width>248</width>
-      <label>#MPEI.Translation.ReleaseDate.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>351</posY>
+      <width>372</width>
+      <label>#MPEI.Translation.ReleaseDate.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>234</posY>
-      <width>428</width>
+      <posX>830</posX>
+      <posY>351</posY>
+      <width>642</width>
       <font>font11</font>
+      <textcolor>lightgray</textcolor>
       <label>#MPE.Selected.ReleaseDate</label>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>264</posY>
-      <width>248</width>
-      <label>#MPEI.Translation.Status.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>396</posY>
+      <width>372</width>
+      <label>#MPEI.Translation.Status.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>264</posY>
-      <width>428</width>
+      <posX>830</posX>
+      <posY>396</posY>
+      <width>642</width>
       <font>font11</font>
-      <label>#MPE.Selected.Status</label>
+      <label>#(iif(eq(#MPE.Selected.Status,' '),'N/A','#MPE.Selected.Status'))</label>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
+      <visible>!string.equals(#MPE.Selected.Status,)</visible>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>294</posY>
-      <width>248</width>
-      <label>#MPEI.Translation.Downloads.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>441</posY>
+      <width>372</width>
+      <label>#MPEI.Translation.Hits.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>294</posY>
-      <width>428</width>
+      <posX>830</posX>
+      <posY>441</posY>
+      <width>642</width>
       <font>font11</font>
-      <!-- Show Downloads and Hits -->
-      <label>#(string.format('{0:#,0} ({1:#,0} #MPEI.Translation.Hits.Label)',cint(#MPE.Selected.Downloads),cint(#MPE.Selected.Hits)))</label>
+      <label>#(iif(eq(#MPE.Selected.Hits,' '),'N/A','#MPE.Selected.Hits'))</label>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)+!string.equals(#MPE.Selected.Downloads,)</visible>
-    </control>
-    <control>
-      <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>294</posY>
-      <width>428</width>
-      <font>font11</font>
-      <!-- Show Hits Only (avoid skin expression error) -->
-      <label>#(string.format('{0:#,0} #MPEI.Translation.Hits.Label',cint(#MPE.Selected.Hits)))</label>
-      <animation effect="Fade" time="250">WindowOpen</animation>
-      <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)+string.equals(#MPE.Selected.Downloads,)</visible>
+      <visible>!string.equals(#MPE.Selected.Hits,)</visible>   
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>324</posY>
-      <width>248</width>
-      <label>#MPEI.Translation.Compatibility.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>486</posY>
+      <width>372</width>
+      <label>#MPEI.Translation.Compatibility.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
     </control>
     <control>
       <type>fadelabel</type>
-      <posX>595</posX>
-      <posY>324</posY>
-      <width>428</width>
+      <posX>830</posX>
+      <posY>486</posY>
+      <width>642</width>
       <font>font11</font>
       <label>#(iif(eq(#MPE.Selected.CompatibleVersions,' '),'N/A','v#MPE.Selected.CompatibleVersions'))</label>
+	  <scrollStartDelaySec>5</scrollStartDelaySec>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
+      <visible>!string.equals(#MPE.Selected.CompatibleVersions,)</visible>
     </control>
     <control>
       <type>label</type>
-      <posX>340</posX>
-      <posY>354</posY>
-      <width>248</width>
-      <label>#MPEI.Translation.Rating.Label</label>
-      <textcolor>ffa9d0f7</textcolor>
+      <posX>610</posX>
+      <posY>531</posY>
+      <width>372</width>
+      <label>#MPEI.Translation.Rating.Label:</label>
+      <textcolor>ff00aaff</textcolor>
       <font>font11</font>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
+      <visible>!string.equals(#MPE.Selected.Rating,)</visible>
     </control>
     <control>
       <type>imagelist</type>
       <description>-</description>
       <id>0</id>
-      <posX>595</posX>
-      <posY>356</posY>
-      <width>130</width>
-      <height>24</height>
+      <posX>830</posX>
+      <posY>534</posY>
+      <width>160</width>
+      <height>30</height>
       <colordiffuse>ffffffff</colordiffuse>
       <percentage>#(mul(cint(div(add(cint(#MPE.Selected.Rating),1),2)),2))</percentage>
-      <textureHeight>24</textureHeight>
+      <textureHeight>30</textureHeight>
       <orientation>horizontal</orientation>
-      <textureWidth>24</textureWidth>
+      <textureWidth>30</textureWidth>
+	  <imagesToDrwaw>5</imagesToDrwaw>
       <subitems>
-        <subitem>starbad.png</subitem>
-        <subitem>stargood.png</subitem>
+        <subitem>starbad_small.png</subitem>
+        <subitem>star_small.png</subitem>
       </subitems>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
+      <visible>!string.equals(#MPE.Selected.Rating,)</visible>
     </control>
     <!--
       Rating stars: how the percentage formula of the imagelist above works
@@ -314,15 +303,16 @@
 
       In MediaPortal a percentage is not a 0-100 value: GUIImageList.Render sets
       Percentage = round(value) * 10, so this expression has to return the number
-      of stars. The list is 130 px wide with 24 px per star, i.e. 5 stars. Each
-      star covers 100 / 5 = 20 percent of the bar and is drawn when its threshold
-      (20, 40, 60, 80, 100) is reached. Two points per star give that 20 percent
-      step.
+      of stars. GUIImageList.RenderHorizontal draws width / textureWidth stars
+      unless imagesToDraw is set; here 160 / 30 = 5 stars, and the element
+      spelled imagesToDrwaw above is ignored. Each star covers 100 / 5 = 20
+      percent of the bar and is drawn when its threshold (20, 40, 60, 80, 100)
+      is reached. Two points per star give that 20 percent step.
 
       Mathematical form:
 
         stars  = floor((R + 1) / 2)                  round R / 2 to the next star
-        value  = 2 * stars = 2 * floor((R + 1) / 2)  the skin expression below
+        value  = 2 * stars = 2 * floor((R + 1) / 2)  the skin expression above
         P      = 10 * value = 20 * floor((R + 1) / 2)   percent in the bar
         filled = floor(P / 20) = floor((R + 1) / 2)      stars drawn
 
@@ -342,64 +332,55 @@
     -->
     <control>
       <type>fadelabel</type>
-      <posX>730</posX>
-      <posY>354</posY>
-      <width>428</width>
+      <posX>1075</posX>
+      <posY>531</posY>
+      <width>642</width>
       <font>font11</font>
-      <label>#(div(cint(#MPE.Selected.Rating), cflt(2))) #(string.format('({0:#,0} #MPEI.Translation.Votes.Label)',cint(#MPE.Selected.Votes)))</label>
+      <label>#(div(cint(#MPE.Selected.Rating), cflt(2)))     #(string.format('({0:#,0} #MPEI.Translation.Votes.Label)',cint(#MPE.Selected.Votes)))</label>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
-    </control>
-    
-    <control>
-      <type>textboxscrollup</type>
-      <posX>336</posX>
-      <posY>307</posY>
-      <width>911</width>
-      <height>180</height>
-      <font>font11</font>
-      <label>#MPE.Selected.Description</label>
-      <animation effect="Fade" time="250">WindowOpen</animation>
-      <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>!string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
+      <visible>!string.equals(#MPE.Selected.Rating,)</visible>
     </control>
     <control>
       <type>textboxscrollup</type>
-      <posX>336</posX>
-      <posY>390</posY>
-      <width>911</width>
-      <height>180</height>
+      <posX>610</posX>
+      <posY>626</posY> 
+      <width>920</width>
+      <height>285</height> 
       <font>font11</font>
+      <textcolor>lightgray</textcolor>
       <label>#MPE.Selected.Description</label>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
-      <visible>string.equals(#MPE.View.Name,#MPEI.Translation.MPOnlineExtensions.Label)</visible>
     </control>
     <control>
       <description>Image Tags</description>
       <type>group</type>
-      <posX>60</posX>
-      <posY>75</posY>
-      <dimColor>FFffffff</dimColor>
-      <layout>StackLayout(4, Horizontal, true)</layout>
+      <posX>1360</posX>
+      <posY>290</posY>
+	  <dimColor>FFffffff</dimColor>
+      <layout>StackLayout(6, Horizontal, true)</layout>
       <animation effect="Fade" time="250">WindowOpen</animation>
       <animation effect="Fade" time="100">WindowClose</animation>
       <control>
         <type>image</type>
+		<width>64</width>
+        <height>16</height>
         <visible>string.contains(#MPE.Selected.JustAded,true)</visible>
         <texture>status_new.png</texture>
-      </control>
-      <control>
+	  </control>
+      <!--<control>
         <type>image</type>
         <visible>string.contains(#MPE.Selected.Popular,true)</visible>
         <texture>status_popular.png</texture>
-      </control>
+      </control>-->
       <control>
         <type>image</type>
+		<width>93</width>
+        <height>16</height>
         <visible>string.contains(#MPE.Selected.DeveloperPick,true)</visible>
         <texture>status_editorpick.png</texture>
-      </control>
      </control>
+    </control>
   </controls>
 </window>

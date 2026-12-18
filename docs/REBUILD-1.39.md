@@ -130,6 +130,13 @@ Both are fixed; the scripts now read the folder the package
 actually creates, and `DefaultWideHD` has its own resource folder,
 -entry and installation step.
 
+Since 1.6.0.15 the package also ships Titan (1920x1080) skin files for
+windows 801 to 804, installed directly to `%Skin%\Titan` (group `TitanSkin`).
+The Titan files use only Titan fonts, textures and includes
+(`common.time.xml`, `common.facade.music.xml`) and the plugin's own media
+files; `OnPageLoad` now logs an error instead of throwing when a skin has no
+`myextensions2.xml` or no control id 50.
+
 Result: `Setup/Extensions-1.6.0.1.mpe1` (74 entries, 651,304 bytes, SHA256
 `bc5c1bdc394cf915fdaadd2a0e5127f10e04f5a23e1f711b5721548b2c38cfb4`: 3 skins ×
 4 XML, 22 language files, skin media, both helpers, plugin DLL).

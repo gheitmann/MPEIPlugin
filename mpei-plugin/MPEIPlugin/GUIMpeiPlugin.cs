@@ -777,23 +777,35 @@ namespace MPEIPlugin
                 GetLoadingParameters();
             }
 
-            switch (currentSortMethod)
+            if (facadeView == null)
             {
-                case SortMethod.Name:
-                    btnSortBy.SelectedItem = 0;
-                    break;
-                case SortMethod.Type:
-                    btnSortBy.SelectedItem = 1;
-                    break;
-                case SortMethod.Date:
-                    btnSortBy.SelectedItem = 2;
-                    break;
-                case SortMethod.Download:
-                    btnSortBy.SelectedItem = 3;
-                    break;
-                case SortMethod.Rating:
-                    btnSortBy.SelectedItem = 4;
-                    break;
+                // The active skin has no myextensions2.xml (or none with control id 50).
+                // Leave the window empty instead of failing in the helpers below.
+                Log.Error("[MPEI] skin has no myextensions2.xml control id 50; Extensions window cannot be shown");
+                base.OnPageLoad();
+                return;
+            }
+
+            if (btnSortBy != null)
+            {
+                switch (currentSortMethod)
+                {
+                    case SortMethod.Name:
+                        btnSortBy.SelectedItem = 0;
+                        break;
+                    case SortMethod.Type:
+                        btnSortBy.SelectedItem = 1;
+                        break;
+                    case SortMethod.Date:
+                        btnSortBy.SelectedItem = 2;
+                        break;
+                    case SortMethod.Download:
+                        btnSortBy.SelectedItem = 3;
+                        break;
+                    case SortMethod.Rating:
+                        btnSortBy.SelectedItem = 4;
+                        break;
+                }
             }
 
             UpdateInform();
@@ -804,7 +816,8 @@ namespace MPEIPlugin
             _repoIndex.StartLoad();
             RefreshRepositoryValues();
 
-            btnSortBy.SortChanged += SortChanged;
+            if (btnSortBy != null)
+                btnSortBy.SortChanged += SortChanged;
             if (btnOnlyCompatible != null)
                 btnOnlyCompatible.Selected = _setting.ShowOnlyCompatible;
             if (btnOnlyStable != null)

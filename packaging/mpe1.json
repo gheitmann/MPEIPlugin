@@ -1,0 +1,367 @@
+{
+  "name": "Extensions",
+  "id": "a6afa4d6-4fd8-4607-8878-5911db044fd7",
+  "version": [
+    1,
+    6,
+    1,
+    0
+  ],
+  "author": "Dukus, Migue, ltfearme",
+  "homepage": "https://github.com/Mediaportal-Plugin-Team/mpei-plugin/",
+  "forum_page": "https://forum.team-mediaportal.com/skins-plugins-installer-mpei-212/plugin-mpeinstaller-75926/",
+  "description": "The Extensions plugin for MediaPortal allows you to browse, install, update and uninstall plugin/skin extensions all from the GUI.\n\n\n\n\n\n\n\nExtensions also allows plugin developers to create their own GUI for settings which can save users from having to exit MediaPortal to change configuration.",
+  "release_date": "2026-12-25T00:00:00",
+  "files": [
+    {
+      "local": "packaging/payload/_Plugins__Windows_MPEIPlugin.dll",
+      "dest": "%Plugins%\\Windows\\MPEIPlugin.dll",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Base__MPEIHelper.exe",
+      "dest": "%Base%\\MPEIHelper.exe",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_ca.xml",
+      "dest": "%Language%\\MPEI\\ca.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_cs.xml",
+      "dest": "%Language%\\MPEI\\cs.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_da.xml",
+      "dest": "%Language%\\MPEI\\da.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_de.xml",
+      "dest": "%Language%\\MPEI\\de.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_el.xml",
+      "dest": "%Language%\\MPEI\\el.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_en-US.xml",
+      "dest": "%Language%\\MPEI\\en-US.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_es.xml",
+      "dest": "%Language%\\MPEI\\es.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_et.xml",
+      "dest": "%Language%\\MPEI\\et.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_fi.xml",
+      "dest": "%Language%\\MPEI\\fi.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_fr.xml",
+      "dest": "%Language%\\MPEI\\fr.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_he.xml",
+      "dest": "%Language%\\MPEI\\he.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_hr.xml",
+      "dest": "%Language%\\MPEI\\hr.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_is.xml",
+      "dest": "%Language%\\MPEI\\is.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_it.xml",
+      "dest": "%Language%\\MPEI\\it.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_ko.xml",
+      "dest": "%Language%\\MPEI\\ko.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_ku.xml",
+      "dest": "%Language%\\MPEI\\ku.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_lt.xml",
+      "dest": "%Language%\\MPEI\\lt.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_nb.xml",
+      "dest": "%Language%\\MPEI\\nb.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_nl.xml",
+      "dest": "%Language%\\MPEI\\nl.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_no.xml",
+      "dest": "%Language%\\MPEI\\no.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_pl.xml",
+      "dest": "%Language%\\MPEI\\pl.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_pt-BR.xml",
+      "dest": "%Language%\\MPEI\\pt-BR.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_pt.xml",
+      "dest": "%Language%\\MPEI\\pt.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_ro.xml",
+      "dest": "%Language%\\MPEI\\ro.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_ru.xml",
+      "dest": "%Language%\\MPEI\\ru.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_sk.xml",
+      "dest": "%Language%\\MPEI\\sk.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_sl.xml",
+      "dest": "%Language%\\MPEI\\sl.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_sv.xml",
+      "dest": "%Language%\\MPEI\\sv.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_tr.xml",
+      "dest": "%Language%\\MPEI\\tr.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_vi.xml",
+      "dest": "%Language%\\MPEI\\vi.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Language__MPEI_zh.xml",
+      "dest": "%Language%\\MPEI\\zh.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Base__extension_settings.xml",
+      "dest": "%Base%\\extension_settings.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_myextensions2.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\myextensions2.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_myextensions2info.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\myextensions2info.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_myextensions2settings.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\myextensions2settings.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_myextensions2slideshow.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\myextensions2slideshow.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_defaultExtension.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\defaultExtension.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_defaultExtensionBig.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\defaultExtensionBig.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_extension_action.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\extension_action.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_extension_update.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\extension_update.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_hover_extensions.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\hover_extensions.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_status_editorpick.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\status_editorpick.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_status_new.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\status_new.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWide_Media_status_popular.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWide\\Media\\status_popular.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_myextensions2.xml",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\myextensions2.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_myextensions2info.xml",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\myextensions2info.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_myextensions2settings.xml",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\myextensions2settings.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_myextensions2slideshow.xml",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\myextensions2slideshow.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_defaultExtension.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\defaultExtension.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_defaultExtensionBig.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\defaultExtensionBig.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_extension_action.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\extension_action.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_extension_update.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\extension_update.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_hover_extensions.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\hover_extensions.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_status_editorpick.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\status_editorpick.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_status_new.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\status_new.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_Default_Media_status_popular.png",
+      "dest": "%Config%\\Extensions\\Skin\\Default\\Media\\status_popular.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_myextensions2.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\myextensions2.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_myextensions2info.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\myextensions2info.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_myextensions2settings.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\myextensions2settings.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_myextensions2slideshow.xml",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\myextensions2slideshow.xml",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_defaultExtension.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\defaultExtension.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_defaultExtensionBig.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\defaultExtensionBig.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_extension_action.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\extension_action.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_extension_update.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\extension_update.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_hover_extensions.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\hover_extensions.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_status_editorpick.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\status_editorpick.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_status_new.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\status_new.png",
+      "update": "OverwriteIfOlder"
+    },
+    {
+      "local": "packaging/payload/_Config__Extensions_Skin_DefaultWideHD_Media_status_popular.png",
+      "dest": "%Config%\\Extensions\\Skin\\DefaultWideHD\\Media\\status_popular.png",
+      "update": "OverwriteIfOlder"
+    }
+  ]
+}

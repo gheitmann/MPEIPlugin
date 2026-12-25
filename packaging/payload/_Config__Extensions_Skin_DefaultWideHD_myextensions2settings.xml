@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!-- Fenster 803 (Erweiterungen - Einstellungen) fuer DefaultWideHD, 1920x1080
+     Ersetzt den Import von common.facade.music.xml: dort haengt die gesamte
+     Facade-Gruppe an <visible>!Control.HasFocus(50)</visible>, und GUISettings
+     setzt den Fokus beim Oeffnen auf die Liste (GUISettings.cs Z. 104). -->
+<window>
+  <id>803</id>
+  <defaultcontrol>50</defaultcontrol>
+  <allowoverlay>yes</allowoverlay>
+  <controls>
+
+    <control>
+      <description>BG</description>
+      <type>image</type>
+      <id>1</id>
+      <texture>BH extensions.jpg</texture>
+      <width>1920</width>
+      <height>1080</height>
+      <colordiffuse>90ffffff</colordiffuse>
+    </control>
+
+    <import>common.window.xml</import>
+    <import>common.time.xml</import>
+
+    <control>
+      <description>General Overlay</description>
+      <id>0</id>
+      <type>image</type>
+      <posX>0</posX>
+      <posY>45</posY>
+      <width>1920</width>
+      <height>1080</height>
+      <texture>general_overlay.png</texture>
+    </control>
+
+    <control>
+      <type>actiongroup</type>
+      <description>action menu</description>
+      <defaultcontrol>2</defaultcontrol>
+      <onexit>50</onexit>
+      <buttonX>0</buttonX>
+      <buttonY>-60</buttonY>
+      <buttonwidth>159</buttonwidth>
+      <buttonheight>1080</buttonheight>
+      <textureFocus>Action_focus.png</textureFocus>
+      <textureNoFocus>Action_nofocus.png</textureNoFocus>
+      <width>480</width>
+      <height>1080</height>
+      <dimColor>00ffffff</dimColor>
+
+      <control>
+        <type>image</type>
+        <id>0</id>
+        <width>1920</width>
+        <height>1080</height>
+        <texture>white.png</texture>
+        <colordiffuse>50005eef</colordiffuse>
+      </control>
+
+      <control>
+        <type>image</type>
+        <posX>39</posX>
+        <posY>117</posY>
+        <width>480</width>
+        <height>886</height>
+        <texture>Backslide.png</texture>
+        <colorDiffuse>ffffffff</colorDiffuse>
+      </control>
+
+      <control>
+        <description>group element</description>
+        <type>group</type>
+        <posX>75</posX>
+        <posY>181</posY>
+        <layout>StackLayout</layout>
+        <control>
+          <description>Sections</description>
+          <type>button</type>
+          <id>2</id>
+          <label>#MPEI.Translation.Sections.Label</label>
+          <onleft>2</onleft>
+          <onright>50</onright>
+          <onup>3</onup>
+          <ondown>3</ondown>
+        </control>
+        <control>
+          <description>Restore Defaults (optional, ID 3 ist in GUISettings gebunden)</description>
+          <type>button</type>
+          <id>3</id>
+          <label>#MPEI.Translation.RestoreDefaults.Label</label>
+          <onleft>2</onleft>
+          <onright>50</onright>
+          <onup>2</onup>
+          <ondown>2</ondown>
+        </control>
+      </control>
+    </control>
+
+    <control>
+      <description>Liste der Einstellungen</description>
+      <type>facadeview</type>
+      <id>50</id>
+      <control>
+        <description>listcontrol</description>
+        <type>listcontrol</type>
+        <id>50</id>
+        <width>1250</width>
+        <height>750</height>
+        <onleft>2</onleft>
+        <onright>2</onright>
+        <scrollOffset>4</scrollOffset>
+        <textXOff>24</textXOff>
+        <textXOff2>1230</textXOff2> 
+        <itemWidth>-</itemWidth>
+        <itemHeight>-</itemHeight>
+        <textureFocus>list_sub_focus.png</textureFocus>
+        <textureNoFocus>list_sub_nofocus.png</textureNoFocus>
+        <textcolor>ffffffff</textcolor>
+        <textcolor2>ff00aaff</textcolor2>
+        <selectedColor>ffffffff</selectedColor>
+        <selectedColor2>ff00aaff</selectedColor2>
+        <scrollbarWidth>20</scrollbarWidth>
+        <showScrollbar>yes</showScrollbar>
+      </control>
+    </control>
+
+    <control>
+      <type>label</type>
+      <posX>1490</posX>
+      <posY>260</posY>
+      <label>#MPEI.Translation.Description.Label</label>
+      <textcolor>ff00aaff</textcolor>
+      <font>Label</font>
+      <animation effect="Fade" time="250">WindowOpen</animation>
+      <animation effect="Fade" time="100">WindowClose</animation>
+      <visible>!string.equals(#MPE.Selection.Description,)</visible>
+    </control>
+
+    <control>
+      <type>textboxscrollup</type>
+      <posX>1490</posX>
+      <posY>305</posY>
+      <width>400</width>
+      <height>700</height>
+      <font>font11</font>
+      <textcolor>lightgray</textcolor>
+      <label>#MPE.Selection.Description</label>
+      <animation effect="Fade" time="250">WindowOpen</animation>
+      <animation effect="Fade" time="100">WindowClose</animation>
+    </control>
+
+  </controls>
+</window>

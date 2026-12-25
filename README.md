@@ -7,6 +7,17 @@
 > Since 1.6.0.3, installed extensions also show the repository values
 > (hits, rating, compatibility, badges) through a name index.
 
+## MediaPortal 1.39 package (1.6.1.0)
+
+The MediaPortal 1.39 package is `dist/Extensions-1.6.1.0.mpe1`, built with
+`python tools/build_mpe1.py --config packaging/mpe1.json --output dist/Extensions-1.6.1.0.mpe1`.
+Since 1.6.1.0 it ships only the plugin payload (MPEIPlugin.dll, MPEIHelper.exe,
+extension_settings.xml, the MPEI language files) and the stock Extensions settings
+trees under `%Config%\Extensions\Skin` (Default, DefaultWide, DefaultWideHD). It
+installs no `%Skin%` entries: the maintained MediaPortal 1.39 skins own their
+Extensions layouts (`myextensions2.xml`, `myextensions2info.xml`,
+`myextensions2settings.xml`, `myextensions2slideshow.xml`).
+
 [![MP AnyCPU](https://img.shields.io/badge/MP-AnyCPU-blue?logo=windows&logoColor=white)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/releases)
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/Mediaportal-Plugin-Team/mpei-plugin/build.yml?logo=github)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/actions)
 [![GitHub](https://img.shields.io/github/license/Mediaportal-Plugin-Team/mpei-plugin?color=blue)](https://github.com/Mediaportal-Plugin-Team/mpei-plugin/blob/master/LICENSE)

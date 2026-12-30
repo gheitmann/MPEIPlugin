@@ -1,0 +1,17 @@
+name: CodeQL / Pilot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL / C#
+    uses: Mediaportal-Plugin-Team/Mediaportal-Tools/.github/workflows/codeql.yml@master
+    permissions:
+      security-events: write
+    secrets: inherit

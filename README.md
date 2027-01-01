@@ -3,7 +3,7 @@
 > **Fork note (1.39 rebuild):** This branch is adapted to the new extension server
 > of team-mediaportal.com and to MediaPortal 1.39 (x64, AnyCPU).
 > Details, test results and known limits: [docs/REBUILD-1.39.md](docs/REBUILD-1.39.md).
-> Ready-made package: `Setup/Extensions-1.6.0.7.mpe1` (built with `MPEMaker.exe`).
+> Ready-made package: `dist/Extensions-1.6.1.0.mpe1`.
 > Since 1.6.0.3, installed extensions also show the repository values
 > (hits, rating, compatibility, badges) through a name index.
 
